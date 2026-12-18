@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Retur Supplier - SICATAT.IN{% endblock %}
+
+{% block content %}
+<main class="container-fluid py-2">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Pengadaan</span>
+                <h1>Retur Supplier</h1>
+                <p>Catat satu jenis barang kedaluwarsa atau rusak yang dikembalikan ke supplier.</p>
+            </div>
+        </div>
+        <a class="btn btn-outline-primary" href="{{ url_for('main.pembelian') }}"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Pembelian</a>
+    </div>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3 p-lg-4">
+            <h2 class="h5 mb-1">Catat retur barang</h2>
+            <p class="text-muted small mb-3">Stok akan langsung berkurang dan jurnal retur dibuat otomatis: Persediaan berkurang, lalu Utang Dagang supplier dikurangi. Nilai retur dihitung memakai harga beli barang saat ini.</p>
+            {% if suppliers and products %}
+            <form method="post" class="row g-3 align-items-end">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="col-12 col-md-4">
+                    <label class="form-label" for="returnSupplier">Supplier</label>
+                    <select class="form-select" id="returnSupplier" name="supplier_id" required>
+                        <option value="">Pilih supplier</option>
+                        {% for supplier in suppliers %}
+                        <option value="{{ supplier.id }}">{{ supplier.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="returnProduct">Barang</label>
+                    <select class="form-select" id="returnProduct" name="barang_id" required>
+                        <option value="">Pilih barang</option>
+                        {% for product in products %}
+                        <option value="{{ product.id }}">{{ product.nama_barang }}{% if product.kode_barang %} ({{ product.kode_barang }}){% endif %} — stok {{ product.stok }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="returnQuantity">Jumlah</label>
+                    <input class="form-control" id="returnQuantity" name="jumlah" type="number" min="1" step="1" value="1" required>
+                </div>
+                <div class="col-12 col-md-9">
+                    <label class="form-label" for="returnNote">Alasan / catatan</label>
+                    <input class="form-control" id="returnNote" name="note" maxlength="255" value="Barang kedaluwarsa">
+                </div>
+                <div class="col-12 col-md-3">
+                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-box-arrow-up-right me-1" aria-hidden="true"></i>Catat retur</button>
+                </div>
+            </form>
+            {% else %}
+            <div class="alert alert-warning mb-0">
+                {% if not suppliers %}<p class="mb-1">Tambahkan supplier aktif terlebih dahulu.</p>{% endif %}
+                {% if not products %}<p class="mb-0">Tidak ada barang dengan stok tersedia untuk diretur.</p>{% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 p-lg-4">
+                <div><h2 class="h5 mb-1">Riwayat retur</h2><p class="text-muted small mb-0">Maksimal 50 catatan retur terbaru untuk toko ini.</p></div>
+                <span class="badge text-bg-light">{{ returns|length }} catatan</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>No.</th><th>Waktu</th><th>Supplier</th><th>Barang</th><th>Jumlah</th><th>Nilai barang</th><th>Dicatat oleh</th><th>Catatan</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in returns %}
+                        <tr>
+                            <td>#{{ item.id }}</td>
+                            <td>{{ item.created_at }}</td>
+                            <td>{{ item.supplier_name or 'Supplier dihapus' }}</td>
+                            <td>{{ item.nama_barang }}{% if item.kode_barang %}<small class="d-block text-muted">{{ item.kode_barang }}</small>{% endif %}</td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="fw-semibold">Rp {{ item.total|id_number }}</td>
+                            <td>{{ item.created_by_name or 'Akun dihapus' }}</td>
+                            <td>{{ item.note or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td class="text-center text-muted py-5" colspan="8">Belum ada retur supplier yang dicatat.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1533">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Masuk — SICATAT.IN</title>
+  <link rel="manifest" href="{{ url_for('main.pwa_manifest', v='4') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='pwa/icons/icon-192-rounded.png', v='4') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='pwa/icons/apple-touch-icon.png', v='4') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/pwa.css', v='5') }}">
+  <script src="{{ url_for('static', filename='js/pwa-install.js') }}" defer></script>
+</head>
+<body class="pwa-login-page">
+  {% include 'pwa_install_banner.html' %}
+  {% include 'login_loading_overlay.html' %}
+  <main class="pwa-login-shell">
+    <section class="pwa-login-brand" aria-label="Tentang SICATAT.IN">
+      <img class="pwa-login-brand-logo" src="{{ url_for('static', filename='uploads/logo_sicatatin.png') }}" alt="SICATAT.IN">
+      <div class="pwa-login-brand-copy">
+        <h1>Satu dashboard untuk semua urusan toko.</h1>
+        <p>Masuk untuk melanjutkan penjualan, memantau stok, dan melihat laporan bisnis Anda.</p>
+        <ul class="pwa-login-benefits">
+          <li><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3 3 7-7"/></svg></span>Untuk kasir yang sudah memiliki akun</li>
+          <li><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3 3 7-7"/></svg></span>Akun diberikan oleh admin</li>
+          <li><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m5 10 3 3 7-7"/></svg></span>Login dengan username dan password</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="pwa-login-panel" aria-labelledby="pwaLoginTitle">
+      <h2 id="pwaLoginTitle">Masuk ke akun Anda</h2>
+      <p class="pwa-login-description">Gunakan username dan password yang terdaftar.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="pwa-login-alert" role="status">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% if login_error %}
+        <div class="pwa-login-alert" role="alert">{{ login_error }}</div>
+      {% endif %}
+
+      <form class="pwa-login-form" action="{{ url_for('main.login', app=1) }}" method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <div class="pwa-login-field">
+          <label for="pwaUsername">Username</label>
+          <svg class="pwa-login-field-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1.5a7 7 0 0 1 14 0V20z"/></svg>
+          <input id="pwaUsername" type="text" name="username" autocomplete="username" placeholder="Masukkan username" required>
+        </div>
+
+        <div class="pwa-login-field">
+          <label for="pwaPassword">Password</label>
+          <div class="pwa-password-wrap">
+            <svg class="pwa-login-field-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="pwaPassword" type="password" name="password" autocomplete="current-password" placeholder="Masukkan password" required>
+            <button type="button" class="pwa-password-toggle" id="pwaPasswordToggle" aria-label="Tampilkan password" aria-pressed="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="pwa-login-options">
+          <a href="https://wa.me/6285934865713" target="_blank" rel="noopener noreferrer">Lupa password?</a>
+        </div>
+        <button class="pwa-login-submit" type="submit">
+          Masuk ke dashboard
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+        </button>
+        <a class="pwa-login-guide" href="{{ url_for('main.admin_guide') }}" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg>
+          <span>Buku Panduan Admin</span>
+        </a>
+      </form>
+
+      <div class="pwa-login-divider"><span>atau</span></div>
+      <p class="pwa-login-register">Belum punya akun? <a href="{{ url_for('main.index', _anchor='daftar') }}">Ajukan akun</a></p>
+      <p class="pwa-login-security">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        Jangan bagikan kata sandi Anda kepada orang lain.
+      </p>
+    </section>
+  </main>
+  <script>
+    const passwordInput = document.getElementById('pwaPassword');
+    const passwordToggle = document.getElementById('pwaPasswordToggle');
+    const loginFieldInputs = document.querySelectorAll('.pwa-login-field input');
+    const updateLoginFieldLabel = (input) => {
+      input.closest('.pwa-login-field').classList.toggle('has-value', input.value.length > 0);
+    };
+
+    loginFieldInputs.forEach((input) => {
+      updateLoginFieldLabel(input);
+      input.addEventListener('input', () => updateLoginFieldLabel(input));
+      input.addEventListener('change', () => updateLoginFieldLabel(input));
+      input.addEventListener('focus', () => updateLoginFieldLabel(input));
+    });
+    window.addEventListener('pageshow', () => {
+      loginFieldInputs.forEach(updateLoginFieldLabel);
+    });
+
+    passwordToggle.addEventListener('click', () => {
+      const showPassword = passwordInput.type === 'password';
+      passwordInput.type = showPassword ? 'text' : 'password';
+      passwordToggle.setAttribute('aria-pressed', String(showPassword));
+      passwordToggle.setAttribute('aria-label', showPassword ? 'Sembunyikan password' : 'Tampilkan password');
+    });
+  </script>
+  <script src="{{ url_for('static', filename='js/login-loading.js') }}" defer></script>
+</body>
+</html>

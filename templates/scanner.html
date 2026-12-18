@@ -1,0 +1,994 @@
+{% extends "base.html" %}
+
+{% block title %}Scanner - SICATAT.IN{% endblock %}
+
+{% block content %}
+<style>
+    .scanner-panel {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        height: 100%;
+        overflow: hidden;
+    }
+    .scanner-panel-header {
+        align-items: center;
+        background: linear-gradient(135deg, #ffffff 0%, #fbfcff 100%);
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.8rem;
+        justify-content: space-between;
+        padding: 1.05rem 1.3rem;
+    }
+    .scanner-panel-title { align-items: center; display: flex; gap: 0.75rem; min-width: 0; }
+    .scanner-panel-icon {
+        align-items: center;
+        background: var(--brand-soft);
+        border-radius: 12px;
+        color: var(--brand-ink);
+        display: inline-flex;
+        flex: 0 0 42px;
+        font-size: 1rem;
+        height: 42px;
+        justify-content: center;
+        width: 42px;
+    }
+    .scanner-panel-title h2 { color: var(--ink); font-size: 0.95rem; font-weight: 800; margin: 0; }
+    .scanner-panel-title p { color: var(--muted); font-size: 0.67rem; margin: 0.1rem 0 0; }
+    .scanner-mode-selector { background: #f1f3f9; border: 1px solid #e8ecf4; border-radius: 11px; display: inline-flex; gap: 0.2rem; padding: 0.22rem; }
+    .scanner-mode-button { align-items: center; background: transparent; border: 0; border-radius: 8px; color: #64748b; display: inline-flex; font-size: 0.68rem; font-weight: 800; gap: 0.4rem; justify-content: center; padding: 0.52rem 0.68rem; transition: background-color 0.18s ease, box-shadow 0.18s ease, color 0.18s ease; }
+    .scanner-mode-button:hover { color: var(--brand-ink); }
+    .scanner-mode-button.is-active { background: #fff; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.1); color: var(--brand-ink); }
+    .scanner-mode-button:focus-visible { outline: 3px solid rgba(99, 102, 241, 0.25); outline-offset: 2px; }
+    .scanner-clear-button {
+        align-items: center;
+        background: #fff1f2;
+        border: 1px solid #fecdd3;
+        border-radius: 9px;
+        color: #be123c;
+        display: inline-flex;
+        font-size: 0.66rem;
+        font-weight: 800;
+        gap: 0.35rem;
+        padding: 0.36rem 0.6rem;
+        transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+    }
+    .scanner-clear-button:hover { background: #ffe4e6; border-color: #fda4af; color: #9f1239; transform: translateY(-1px); }
+    .scanner-clear-button:active { transform: scale(0.96); }
+    .scanner-camera {
+        background: #0b1120;
+        border: 1px solid #1e293b;
+        border-radius: 16px;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+        min-height: 350px;
+        overflow: hidden;
+        position: relative;
+    }
+    .scanner-camera .viewport { height: 100% !important; inset: 0; position: absolute !important; width: 100% !important; }
+    .scanner-camera video,
+    .scanner-camera canvas { height: 100% !important; left: 0 !important; object-fit: cover; position: absolute !important; top: 0 !important; width: 100% !important; }
+    .scanner-camera video { z-index: 0; }
+    .scanner-camera canvas { pointer-events: none; z-index: 1; }
+    .scanner-camera::after {
+        border: 2px solid rgba(165, 180, 252, 0.85);
+        border-radius: 12px;
+        box-shadow: 0 0 0 999px rgba(2, 6, 23, 0.28), 0 0 24px rgba(99, 102, 241, 0.35);
+        content: '';
+        height: 46%;
+        left: 20%;
+        pointer-events: none;
+        position: absolute;
+        top: 27%;
+        width: 60%;
+        z-index: 2;
+    }
+    .scanner-result { min-height: 74px; }
+    .scanner-result .alert { font-size: 0.74rem; margin: 0; }
+    .scanner-external-panel { align-items: center; background: linear-gradient(145deg, #f8faff, #f1f4ff); border: 1px solid #e5e9f8; border-radius: 16px; display: flex; flex-direction: column; justify-content: center; min-height: 350px; padding: 1.5rem; text-align: center; }
+    .scanner-external-icon { align-items: center; background: #fff; border: 1px solid #e3e8f4; border-radius: 22px; box-shadow: 0 12px 30px rgba(65, 77, 134, 0.1); color: var(--brand-mid); display: inline-flex; font-size: 2.2rem; height: 88px; justify-content: center; margin-bottom: 1rem; width: 88px; }
+    .scanner-external-panel h3 { color: var(--ink); font-size: 0.95rem; font-weight: 800; margin: 0 0 0.4rem; }
+    .scanner-external-panel > p { color: var(--muted); font-size: 0.72rem; line-height: 1.6; margin: 0 0 1rem; max-width: 390px; }
+    .scanner-external-status { align-items: center; background: #fff; border: 1px solid #e8ecf4; border-radius: 999px; color: #64748b; display: inline-flex; font-size: 0.66rem; font-weight: 800; gap: 0.42rem; margin-bottom: 1rem; padding: 0.42rem 0.7rem; }
+    .scanner-external-status-dot { background: #f59e0b; border-radius: 50%; height: 8px; width: 8px; }
+    .scanner-external-status.is-ready { color: #047857; }
+    .scanner-external-status.is-ready .scanner-external-status-dot { background: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.12); }
+    .scanner-external-input { max-width: 440px; }
+    .scanner-external-input:focus { border-color: var(--primary-light); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.12); }
+    .scanner-external-help { color: #7b8798; font-size: 0.62rem; margin-top: 0.55rem; }
+    .scanner-cart-content { display: flex; flex: 1; flex-direction: column; min-height: 0; padding: 1rem 1.25rem 1.25rem; }
+    .scanner-cart-list { flex: 1; max-height: 320px; min-height: 100px; overflow-y: auto; }
+    .scanner-cart-item { align-items: center; border-bottom: 1px solid #f1f5f9; display: flex; gap: 0.6rem; padding: 0.72rem 0; }
+    .scanner-cart-item.is-entering { animation: scannerCartEnter 0.3s ease both; }
+    .scanner-cart-item.is-removing { animation: scannerCartRemove 0.2s ease forwards; pointer-events: none; }
+    .scanner-cart-item-name { color: var(--ink); font-size: 0.73rem; font-weight: 800; }
+    .scanner-cart-item-price { color: var(--gray); font-size: 0.67rem; }
+    .scanner-cart-item-subtotal { color: #334155; font-size: 0.66rem; font-weight: 700; margin-top: 0.1rem; }
+    .scanner-cart-item-discount { color: #047857; font-size: 0.63rem; margin-top: 0.08rem; }
+    .scanner-discount-editor { margin-top: 0.25rem; }
+    .scanner-discount-editor summary { color: var(--brand-ink); cursor: pointer; font-size: 0.64rem; font-weight: 700; list-style: none; width: fit-content; }
+    .scanner-discount-editor summary::-webkit-details-marker { display: none; }
+    .scanner-discount-controls { align-items: center; display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.3rem; }
+    .scanner-discount-controls select, .scanner-discount-controls input { font-size: 0.65rem; min-height: 30px; padding: 0.25rem 0.35rem; }
+    .scanner-discount-controls select { max-width: 82px; }
+    .scanner-discount-controls input { max-width: 105px; }
+    .scanner-discount-controls button { font-size: 0.62rem; padding: 0.28rem 0.42rem; }
+    .scanner-qty-control { align-items: center; background: #f8fafc; border: 1px solid #e8ecf4; border-radius: 9px; display: flex; overflow: hidden; }
+    .scanner-qty-control button { align-items: center; background: transparent; border: 0; color: #64748b; display: inline-flex; height: 28px; justify-content: center; width: 26px; }
+    .scanner-qty-control button:hover { background: #eef2f7; color: var(--brand-ink); }
+    .scanner-qty-control span { color: #334155; font-size: 0.69rem; font-weight: 800; min-width: 26px; text-align: center; }
+    .scanner-empty-cart { align-items: center; color: var(--muted); display: flex; flex: 1; flex-direction: column; justify-content: center; min-height: 180px; text-align: center; }
+    .scanner-empty-cart-icon {
+        align-items: center;
+        background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+        border: 1px dashed #c7d2fe;
+        border-radius: 18px;
+        color: var(--brand-mid);
+        display: inline-flex;
+        font-size: 1.45rem;
+        height: 60px;
+        justify-content: center;
+        margin-bottom: 0.65rem;
+        width: 60px;
+    }
+    .scanner-empty-cart strong { color: #475569; font-size: 0.8rem; }
+    .scanner-empty-cart span { font-size: 0.7rem; margin-top: 0.15rem; }
+    .scanner-cart-summary { border-top: 1px solid #f1f5f9; margin-top: auto; padding-top: 0.9rem; }
+    .scanner-cart-total { color: var(--brand-ink); font-size: 1.05rem; font-weight: 800; }
+    .scanner-checkout-button {
+        align-items: center;
+        background: var(--brand-gradient);
+        border: 0;
+        border-radius: 13px;
+        box-shadow: 0 14px 26px -12px rgba(99, 102, 241, 0.75);
+        color: #ffffff;
+        display: flex;
+        font-size: 0.82rem;
+        font-weight: 800;
+        gap: 0.45rem;
+        justify-content: center;
+        min-height: 46px;
+        transition: background 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+        width: 100%;
+    }
+    .scanner-checkout-button:hover { background: var(--brand-gradient-hover); box-shadow: 0 18px 32px -12px rgba(99, 102, 241, 0.8); color: #ffffff; transform: translateY(-1px); }
+    .scanner-status { font-size: 0.72rem; font-weight: 700; }
+    .scanner-checkout-dialog .modal-dialog { max-width: 560px; }
+    .scanner-checkout-dialog .modal-content { border: 0; border-radius: 20px; box-shadow: 0 24px 70px rgba(15, 23, 42, 0.24); overflow: hidden; }
+    .scanner-checkout-dialog .modal-header { align-items: flex-start; border: 0; padding: 1.25rem 1.35rem 0.75rem; }
+    .scanner-checkout-title { align-items: center; display: flex; gap: 0.8rem; }
+    .scanner-checkout-title-icon {
+        align-items: center;
+        background: var(--brand-soft);
+        border: 1px solid #e0e7ff;
+        border-radius: 12px;
+        color: var(--brand-ink);
+        display: inline-flex;
+        flex: 0 0 42px;
+        font-size: 1.1rem;
+        height: 42px;
+        justify-content: center;
+        width: 42px;
+    }
+    .scanner-checkout-kicker { color: var(--brand-ink); font-size: 0.6rem; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 0.15rem; }
+    .scanner-checkout-dialog .modal-title { color: var(--ink); font-size: 1rem; font-weight: 800; }
+    .scanner-checkout-dialog .modal-body { padding: 0.6rem 1.35rem 1rem; }
+    .scanner-checkout-customer { background: #f8faff; border: 1px solid #eef2f9; border-radius: 11px; color: #526477; font-size: 0.76rem; margin-bottom: 0.85rem; padding: 0.65rem 0.75rem; }
+    .scanner-checkout-review { border-bottom: 1px solid #e8edf2; border-top: 1px solid #e8edf2; max-height: 230px; overflow-y: auto; }
+    .scanner-checkout-review-row { border-bottom: 1px solid #f1f5f9; color: #405168; display: flex; font-size: 0.78rem; gap: 0.75rem; justify-content: space-between; padding: 0.7rem 0.15rem; }
+    .scanner-checkout-review-row:last-child { border-bottom: 0; }
+    .scanner-checkout-total { align-items: center; background: linear-gradient(135deg, #f8faff, #eef2ff); border: 1px solid #e4e9f7; border-radius: 12px; display: flex; justify-content: space-between; margin-top: 0.85rem; padding: 0.8rem 0.9rem; }
+    .scanner-checkout-total strong { color: var(--brand-ink); font-size: 1.1rem; }
+    .scanner-checkout-details { display: grid; gap: 0.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0.7rem; }
+    .scanner-checkout-detail { background: #f7f8fa; border: 1px solid #ebeff3; border-radius: 10px; min-width: 0; padding: 0.65rem 0.75rem; }
+    .scanner-checkout-detail small { color: #7a8797; display: block; font-size: 0.63rem; margin-bottom: 0.2rem; }
+    .scanner-checkout-detail strong { color: #35465c; font-size: 0.76rem; overflow-wrap: anywhere; }
+    .scanner-checkout-dialog .modal-footer { border: 0; gap: 0.5rem; justify-content: space-between; padding: 0.15rem 1.35rem 1.25rem; }
+    .scanner-checkout-confirm { background: var(--brand-gradient); border: 0; box-shadow: 0 12px 24px -10px rgba(99, 102, 241, 0.75); color: #ffffff; }
+    .scanner-checkout-confirm:hover { background: var(--brand-gradient-hover); color: #ffffff; transform: translateY(-1px); }
+    @keyframes scannerCartEnter { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes scannerCartRemove { to { opacity: 0; transform: translateX(22px); max-height: 0; padding-bottom: 0; padding-top: 0; } }
+    @media (max-width: 991.98px) { .scanner-camera, .scanner-external-panel { min-height: 340px; } }
+    @media (max-width: 767.98px) { .scanner-camera, .scanner-external-panel { min-height: 360px; } }
+    @media (max-width: 575.98px) {
+        .scanner-mode-selector { display: flex; width: 100%; }
+        .scanner-mode-button { flex: 1; }
+        .scanner-checkout-dialog .modal-dialog { margin: 0.75rem; }
+        .scanner-checkout-dialog .modal-footer { align-items: stretch; flex-direction: column-reverse; padding: 0 1rem 1rem; }
+        .scanner-checkout-dialog .modal-footer .btn { width: 100%; }
+        .scanner-checkout-details { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="scanner-page">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Point of Sale</span>
+                <h1>Scanner Barcode</h1>
+                <p>Scan barcode untuk menemukan dan menambahkan barang dengan cepat.</p>
+            </div>
+        </div>
+        <div class="page-heading-actions">
+            <span class="chip"><i class="bi bi-arrow-repeat" aria-hidden="true"></i> Mode terakhir tersimpan</span>
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <section class="col-12 col-lg-7">
+            <div class="scanner-panel">
+                <div class="scanner-panel-header">
+                    <div class="scanner-panel-title">
+                        <span class="scanner-panel-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+                        <div><h2>Scanner Barcode</h2><p>Pilih metode pemindaian produk</p></div>
+                    </div>
+                    <div class="scanner-mode-selector {% if not scanner_camera_enabled and not scanner_external_enabled %}d-none{% endif %}" role="group" aria-label="Metode scanner">
+                        <button type="button" class="scanner-mode-button is-active {% if not scanner_camera_enabled %}d-none{% endif %}" id="scannerCameraMode" aria-pressed="true"><i class="bi bi-camera-video" aria-hidden="true"></i> Kamera</button>
+                        <button type="button" class="scanner-mode-button {% if not scanner_external_enabled %}d-none{% endif %}" id="scannerExternalMode" aria-pressed="false"><i class="bi bi-upc-scan" aria-hidden="true"></i> Eksternal</button>
+                    </div>
+                </div>
+                <div class="p-3 p-md-4">
+                    <div id="scannerNoModes" class="alert alert-warning mb-3 {% if scanner_camera_enabled or scanner_external_enabled %}d-none{% endif %}">
+                        Kamera dan scanner eksternal dinonaktifkan untuk akun ini.
+                    </div>
+                    <div id="scannerCameraPanel" class="{% if not scanner_camera_enabled %}d-none{% endif %}">
+                        <div id="scannerContainer" class="scanner-camera ratio ratio-16x9"></div>
+                        <div class="d-flex flex-wrap align-items-center gap-2 mt-3">
+                            <button id="startScanner" type="button" class="btn btn-primary"><i class="bi bi-camera-video me-2" aria-hidden="true"></i>Mulai Scanner</button>
+                            <button id="stopScanner" type="button" class="btn btn-outline-secondary"><i class="bi bi-stop-circle me-2" aria-hidden="true"></i>Berhenti</button>
+                            <span class="scanner-status text-muted ms-md-2" id="scannerStatus" aria-live="polite">Status: scanner offline</span>
+                        </div>
+                    </div>
+                    <div id="scannerExternalPanel" class="scanner-external-panel {% if scanner_camera_enabled or not scanner_external_enabled %}d-none{% endif %}">
+                        <span class="scanner-external-icon"><i class="bi bi-upc-scan" aria-hidden="true"></i></span>
+                        <h3>Scanner Eksternal</h3>
+                        <p>Hubungkan barcode scanner USB atau Bluetooth yang menggunakan mode HID Keyboard. Scanner akan mengirim barcode ke kolom berikut.</p>
+                        <div class="scanner-external-status" id="scannerExternalStatus" role="status" aria-live="polite">
+                            <span class="scanner-external-status-dot" aria-hidden="true"></span>
+                            <span id="scannerExternalStatusText">Menunggu input scanner</span>
+                        </div>
+                        <div class="input-group scanner-external-input">
+                            <input type="text" id="scannerExternalBarcode" class="form-control" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="none" placeholder="Arahkan scanner lalu pindai barcode" aria-label="Input barcode scanner eksternal">
+                            <button type="button" id="scannerExternalSubmit" class="btn btn-primary" aria-label="Cari barcode"><i class="bi bi-search" aria-hidden="true"></i></button>
+                        </div>
+                        <span class="scanner-external-help">Kolom tetap siap menerima scan. Browser menandai perangkat aktif saat input terdeteksi; tidak dapat memeriksa koneksi fisik secara langsung.</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="col-12 col-lg-5">
+            <div class="scanner-panel d-flex flex-column">
+                <div class="scanner-panel-header">
+                    <div class="scanner-panel-title">
+                        <span class="scanner-panel-icon"><i class="bi bi-bag-check-fill" aria-hidden="true"></i></span>
+                        <div><h2>Keranjang</h2><p>Produk hasil scan</p></div>
+                    </div>
+                    <button type="button" id="clearScannerCart" class="scanner-clear-button {% if not cart %}d-none{% endif %}"><i class="bi bi-trash3" aria-hidden="true"></i><span>Bersihkan</span></button>
+                </div>
+                <div class="scanner-cart-content">
+                    <div id="scanResult" class="scanner-result mb-2"><div class="alert alert-secondary mb-0"><i class="bi bi-info-circle me-2"></i>Belum ada hasil scan.</div></div>
+                    <div id="scannerEmptyCart" class="scanner-empty-cart {% if cart %}d-none{% endif %}"><div class="scanner-empty-cart-icon"><i class="bi bi-cart-arrow-down" aria-hidden="true"></i></div><strong>Keranjang kosong</strong><span>{% if scanner_camera_enabled and scanner_external_enabled %}Pindai barcode dengan kamera atau scanner eksternal{% elif scanner_camera_enabled %}Pindai barcode dengan kamera{% elif scanner_external_enabled %}Pindai barcode dengan scanner eksternal{% else %}Metode scanner dinonaktifkan untuk akun ini{% endif %} untuk menambahkan produk.</span></div>
+                    <div class="scanner-cart-list {% if not cart %}d-none{% endif %}" id="cartList">
+                        {% for item in cart %}
+                        <div class="scanner-cart-item" data-id="{{ item.id }}">
+                            <div class="flex-grow-1">
+                                <div class="scanner-cart-item-name">{{ item.nama_barang }}</div>
+                                <div class="scanner-cart-item-price mt-1">Harga / unit: Rp {{ item.harga_jual | id_number }}</div>
+                                {% if item.diskon_nominal > 0 %}<div class="scanner-cart-item-discount">Diskon {{ item.diskon_nilai | id_number }}{% if item.diskon_tipe == 'persen' %}%{% else %} / unit{% endif %} · setelah diskon Rp {{ item.harga_setelah_diskon | id_number }}/unit · total Rp {{ item.diskon_nominal | id_number }}</div>{% endif %}
+                                <div class="scanner-cart-item-subtotal">Subtotal: Rp {{ item.subtotal | id_number }}</div>
+                                <details class="scanner-discount-editor">
+                                    <summary><i class="bi bi-tag" aria-hidden="true"></i> Atur diskon</summary>
+                                    <div class="scanner-discount-controls">
+                                        <select class="form-select form-select-sm" data-discount-type aria-label="Jenis diskon">
+                                            <option value="nominal" {% if item.diskon_tipe != 'persen' %}selected{% endif %}>Rp / unit</option>
+                                            <option value="persen" {% if item.diskon_tipe == 'persen' %}selected{% endif %}>Persen</option>
+                                        </select>
+                                        <input class="form-control form-control-sm" data-discount-value type="number" min="0" step="0.01" value="{{ item.diskon_nilai }}" aria-label="Nilai diskon per unit">
+                                        <button type="button" class="btn btn-sm btn-primary" data-action="discount" data-id="{{ item.id }}">Simpan</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-action="clear_discount" data-id="{{ item.id }}">Hapus</button>
+                                    </div>
+                                </details>
+                            </div>
+                            <div class="scanner-qty-control"><button type="button" data-action="decrease" data-id="{{ item.id }}" aria-label="Kurangi jumlah">−</button><span>{{ item.jumlah }}</span><button type="button" data-action="increase" data-id="{{ item.id }}" aria-label="Tambah jumlah">+</button></div>
+                            <button type="button" class="btn btn-sm btn-outline-danger remove-scanned-item" data-action="remove" data-id="{{ item.id }}" aria-label="Hapus {{ item.nama_barang }}"><i class="bi bi-trash3"></i></button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div id="scannerCartSummary" class="scanner-cart-summary {% if not cart %}d-none{% endif %}">
+                        <div class="d-flex justify-content-between small text-secondary mb-2"><span>Subtotal</span><strong id="scannerCartSubtotal">Rp {{ cart | sum(attribute='subtotal_kotor') | id_number }}</strong></div>
+                        <div id="scannerCartDiscountRow" class="d-flex justify-content-between small text-success mb-2 {% if not cart or cart | sum(attribute='diskon_nominal') <= 0 %}d-none{% endif %}"><span>Diskon Produk</span><strong id="scannerCartDiscount">-Rp {{ cart | sum(attribute='diskon_nominal') | id_number }}</strong></div>
+                        <div class="d-flex justify-content-between align-items-center mb-3"><strong>Total Bayar</strong><span id="scannerCartTotal" class="scanner-cart-total">Rp {{ cart | sum(attribute='subtotal') | id_number }}</span></div>
+                        <form method="POST" action="{{ url_for('main.checkout') }}" id="scannerCheckoutForm">
+                            <input type="hidden" name="return_to" value="scanner">
+                            <input type="hidden" name="member_id" id="scannerMemberId" value="{{ cart_member_id or '' }}">
+                            <div class="mb-3"><label class="form-label mb-1" for="scannerCustomerName">Nama Pelanggan <span class="text-muted fw-normal">(opsional)</span></label><input type="text" name="nama_pelanggan" id="scannerCustomerName" class="form-control form-control-sm" maxlength="200" autocomplete="name" placeholder="Masukkan nama pelanggan" value="{{ cart_member_name or '' }}"><div id="scannerMemberLookupStatus" class="form-text" aria-live="polite">{% if cart_member_id %}Member terverifikasi. Diskon diterapkan per produk dan dapat diedit.{% endif %}</div></div>
+                            <div class="row g-2 mb-3">
+                                <div class="col-6"><label class="form-label mb-1" for="scannerPaymentMethod">Pembayaran</label><select name="metode_pembayaran" id="scannerPaymentMethod" class="form-select form-select-sm" required><option value="tunai">Tunai</option><option value="qris">QRIS</option><option value="transfer">Transfer</option></select></div>
+                                <div class="col-6"><label class="form-label mb-1" for="scannerAmountPaid">Jumlah Bayar</label><input type="text" inputmode="decimal" name="jumlah_bayar" id="scannerAmountPaid" class="form-control form-control-sm" data-indonesian-number required></div>
+                            </div>
+                            <button type="submit" class="scanner-checkout-button"><i class="bi bi-credit-card" aria-hidden="true"></i>Bayar Sekarang</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+</main>
+
+<div class="modal fade scanner-checkout-dialog" id="scannerCheckoutModal" tabindex="-1" aria-labelledby="scannerCheckoutTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><div class="scanner-checkout-title"><span class="scanner-checkout-title-icon"><i class="bi bi-receipt-cutoff"></i></span><div><div class="scanner-checkout-kicker">KONFIRMASI PEMBAYARAN</div><h5 class="modal-title mb-0" id="scannerCheckoutTitle">Periksa Pesanan</h5></div></div><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+            <div class="modal-body">
+                <div class="scanner-checkout-customer" id="scannerCheckoutCustomer"></div>
+                <div class="scanner-checkout-review" id="scannerCheckoutReview"></div>
+                <div class="d-flex justify-content-between small text-success mt-3"><span>Diskon Produk</span><strong id="scannerCheckoutDiscount">-Rp 0</strong></div>
+                <div class="scanner-checkout-total"><span>Total Pembelian</span><strong id="scannerCheckoutTotal"></strong></div>
+                <div class="scanner-checkout-details"><div class="scanner-checkout-detail"><small>Metode Pembayaran</small><strong id="scannerCheckoutMethod"></strong></div><div class="scanner-checkout-detail"><small>Jumlah Dibayar</small><strong id="scannerCheckoutPaid"></strong></div></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Periksa Lagi</button><button type="button" class="btn scanner-checkout-confirm" id="scannerConfirmCheckout"><i class="bi bi-check2-circle me-1"></i>Konfirmasi &amp; Bayar</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let scannerActive = false;
+    let scannerInitializing = false;
+    let scannerGeneration = 0;
+    let cameraLastBarcode = '';
+    let cameraBarcodeTimeout;
+    const scannerCameraEnabled = {{ scanner_camera_enabled|tojson }};
+    const scannerExternalEnabled = {{ scanner_external_enabled|tojson }};
+    let scannerMode = scannerCameraEnabled ? 'camera' : (scannerExternalEnabled ? 'external' : '');
+    const scannerModeStorageKey = 'sicatatin-scanner-mode';
+    const scanResult = document.getElementById('scanResult');
+    const scannerContainer = document.getElementById('scannerContainer');
+    const scannerCameraPanel = document.getElementById('scannerCameraPanel');
+    const scannerExternalPanel = document.getElementById('scannerExternalPanel');
+    const scannerCameraModeButton = document.getElementById('scannerCameraMode');
+    const scannerExternalModeButton = document.getElementById('scannerExternalMode');
+    const scannerExternalBarcode = document.getElementById('scannerExternalBarcode');
+    const scannerExternalStatus = document.getElementById('scannerExternalStatus');
+    const scannerExternalStatusText = document.getElementById('scannerExternalStatusText');
+    const scannerStartButton = document.getElementById('startScanner');
+    const scannerStopButton = document.getElementById('stopScanner');
+    const cartList = document.getElementById('cartList');
+    const clearScannerCart = document.getElementById('clearScannerCart');
+    const scannerEmptyCart = document.getElementById('scannerEmptyCart');
+    const scannerCartSummary = document.getElementById('scannerCartSummary');
+    const scannerCheckoutForm = document.getElementById('scannerCheckoutForm');
+    const scannerCustomerName = document.getElementById('scannerCustomerName');
+    const scannerMemberId = document.getElementById('scannerMemberId');
+    const scannerMemberLookupStatus = document.getElementById('scannerMemberLookupStatus');
+    const scannerCheckoutModalElement = document.getElementById('scannerCheckoutModal');
+    const scannerCheckoutModal = new bootstrap.Modal(scannerCheckoutModalElement);
+    let scannerCheckoutConfirmed = false;
+    let currentCart = {{ cart | tojson }};
+    let scannerMemberCartQueue = Promise.resolve();
+    let scannerMemberLookupSequence = 0;
+    let scannerMemberLookupTimer;
+    const scanBeep = new Audio('{{ url_for('static', filename='sound/scanner.mp3') }}');
+    scanBeep.preload = 'auto';
+
+    function playScanBeep() {
+        scanBeep.currentTime = 0;
+        scanBeep.play().catch(() => {});
+    }
+
+    function formatScannerRupiah(value) {
+        return 'Rp ' + Number(value || 0).toLocaleString('id-ID');
+    }
+
+    function recalculateScannerTotals(cart) {
+        const subtotal = cart.reduce((sum, item) => sum + Number(item.subtotal_kotor || 0), 0);
+        const discount = cart.reduce((sum, item) => sum + Number(item.diskon_nominal || 0), 0);
+        const total = cart.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+        document.getElementById('scannerCartSubtotal').textContent = formatScannerRupiah(subtotal);
+        document.getElementById('scannerCartDiscount').textContent = '-' + formatScannerRupiah(discount);
+        document.getElementById('scannerCartDiscountRow').classList.toggle('d-none', discount <= 0);
+        document.getElementById('scannerCartTotal').textContent = formatScannerRupiah(total);
+    }
+
+    function requestScannerCartAction(action, payload = {}) {
+        return fetch('{{ url_for('main.update_cart') }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action, ...payload })
+        }).then(async response => {
+            const data = await response.json();
+            if (!response.ok || !data.success) {
+                throw new Error(data.message || 'Keranjang gagal diperbarui.');
+            }
+            return data.cart;
+        });
+    }
+
+    function queueScannerMemberAction(action, memberId = null) {
+        const operation = scannerMemberCartQueue.then(() => requestScannerCartAction(
+            action, memberId ? { member_id: memberId } : {}
+        ));
+        scannerMemberCartQueue = operation.catch(() => {});
+        return operation.then(cart => {
+            renderCart(cart);
+            return cart;
+        });
+    }
+
+    function clearScannerMemberMatch() {
+        scannerMemberId.value = '';
+        return queueScannerMemberAction('clear_member_discount');
+    }
+
+    async function applyScannerMemberMatch(member) {
+        scannerMemberId.value = member.id;
+        scannerMemberLookupStatus.textContent = `Member terverifikasi. Diskon ${Number(member.diskon_persen) || 0}% diterapkan per produk dan dapat diedit.`;
+        try {
+            await queueScannerMemberAction('member_discount', member.id);
+        } catch (error) {
+            scannerMemberId.value = '';
+            throw error;
+        }
+    }
+
+    scannerCustomerName.addEventListener('input', () => {
+        const name = scannerCustomerName.value.trim();
+        const lookupSequence = ++scannerMemberLookupSequence;
+        clearScannerMemberMatch().catch(error => {
+            window.showAppToast(error.message || 'Diskon member gagal diperbarui.', 'danger');
+        });
+        window.clearTimeout(scannerMemberLookupTimer);
+        scannerMemberLookupStatus.textContent = '';
+        if (!name) return;
+        scannerMemberLookupTimer = window.setTimeout(async () => {
+            try {
+                const response = await fetch(`{{ url_for('main.member_lookup') }}?nama=${encodeURIComponent(name)}`);
+                const data = await response.json();
+                if (lookupSequence !== scannerMemberLookupSequence || scannerCustomerName.value.trim() !== name) return;
+                if (!data.success) {
+                    scannerMemberLookupStatus.textContent = 'Nama ini bukan member aktif; diskon tidak tersedia.';
+                    return;
+                }
+                await applyScannerMemberMatch(data.member);
+            } catch (error) {
+                if (lookupSequence === scannerMemberLookupSequence) scannerMemberLookupStatus.textContent = error.message || 'Data member tidak dapat diperiksa.';
+            }
+        }, 250);
+    });
+
+    function renderCart(cart, addedItemId = null) {
+        const safeCart = Array.isArray(cart) ? cart : [];
+        currentCart = safeCart;
+        cartList.replaceChildren();
+
+        safeCart.forEach(item => {
+            const row = document.createElement('div');
+            row.className = `scanner-cart-item${String(item.id) === String(addedItemId) ? ' is-entering' : ''}`;
+            row.dataset.id = item.id;
+
+            const details = document.createElement('div');
+            details.className = 'flex-grow-1';
+            const name = document.createElement('div');
+            name.className = 'scanner-cart-item-name';
+            name.textContent = item.nama_barang;
+            const price = document.createElement('div');
+            price.className = 'scanner-cart-item-price mt-1';
+            price.textContent = `Harga / unit: ${formatScannerRupiah(item.harga_jual)}`;
+            details.append(name, price);
+            if (Number(item.diskon_nominal) > 0) {
+                const discountNote = document.createElement('div');
+                discountNote.className = 'scanner-cart-item-discount';
+                const unitDiscount = item.diskon_tipe === 'persen'
+                    ? `${item.diskon_nilai}%`
+                    : `${formatScannerRupiah(item.diskon_per_unit)} / unit`;
+                discountNote.textContent = `Diskon ${unitDiscount} · setelah diskon ${formatScannerRupiah(item.harga_setelah_diskon)}/unit · total ${formatScannerRupiah(item.diskon_nominal)}`;
+                details.appendChild(discountNote);
+            }
+            const subtotal = document.createElement('div');
+            subtotal.className = 'scanner-cart-item-subtotal';
+            subtotal.textContent = `Subtotal: ${formatScannerRupiah(item.subtotal)}`;
+            details.appendChild(subtotal);
+
+            const editor = document.createElement('details');
+            editor.className = 'scanner-discount-editor';
+            const editorLabel = document.createElement('summary');
+            editorLabel.innerHTML = '<i class="bi bi-tag" aria-hidden="true"></i> Atur diskon';
+            const controls = document.createElement('div');
+            controls.className = 'scanner-discount-controls';
+            const discountType = document.createElement('select');
+            discountType.className = 'form-select form-select-sm';
+            discountType.dataset.discountType = '';
+            discountType.setAttribute('aria-label', 'Jenis diskon');
+            discountType.add(new Option('Rp / unit', 'nominal'));
+            discountType.add(new Option('Persen', 'persen'));
+            discountType.value = item.diskon_tipe === 'persen' ? 'persen' : 'nominal';
+            const discountValue = document.createElement('input');
+            discountValue.className = 'form-control form-control-sm';
+            discountValue.type = 'number';
+            discountValue.min = '0';
+            discountValue.step = '0.01';
+            discountValue.value = item.diskon_nilai || 0;
+            discountValue.dataset.discountValue = '';
+            discountValue.setAttribute('aria-label', 'Nilai diskon per unit');
+            const saveDiscount = document.createElement('button');
+            saveDiscount.type = 'button';
+            saveDiscount.className = 'btn btn-sm btn-primary';
+            saveDiscount.dataset.action = 'discount';
+            saveDiscount.dataset.id = item.id;
+            saveDiscount.textContent = 'Simpan';
+            const clearDiscount = document.createElement('button');
+            clearDiscount.type = 'button';
+            clearDiscount.className = 'btn btn-sm btn-outline-secondary';
+            clearDiscount.dataset.action = 'clear_discount';
+            clearDiscount.dataset.id = item.id;
+            clearDiscount.textContent = 'Hapus';
+            controls.append(discountType, discountValue, saveDiscount, clearDiscount);
+            editor.append(editorLabel, controls);
+            details.appendChild(editor);
+
+            const quantity = document.createElement('div');
+            quantity.className = 'scanner-qty-control';
+            const decrease = document.createElement('button');
+            decrease.type = 'button';
+            decrease.dataset.action = 'decrease';
+            decrease.dataset.id = item.id;
+            decrease.setAttribute('aria-label', 'Kurangi jumlah');
+            decrease.textContent = '−';
+            const count = document.createElement('span');
+            count.textContent = item.jumlah;
+            const increase = document.createElement('button');
+            increase.type = 'button';
+            increase.dataset.action = 'increase';
+            increase.dataset.id = item.id;
+            increase.setAttribute('aria-label', 'Tambah jumlah');
+            increase.textContent = '+';
+            quantity.append(decrease, count, increase);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'btn btn-sm btn-outline-danger remove-scanned-item';
+            remove.dataset.action = 'remove';
+            remove.dataset.id = item.id;
+            remove.setAttribute('aria-label', `Hapus ${item.nama_barang}`);
+            remove.innerHTML = '<i class="bi bi-trash3" aria-hidden="true"></i>';
+            row.append(details, quantity, remove);
+            cartList.appendChild(row);
+        });
+
+        if (!cart || cart.length === 0) {
+            scannerEmptyCart.classList.remove('d-none');
+            cartList.classList.add('d-none');
+            scannerCartSummary.classList.add('d-none');
+            clearScannerCart.classList.add('d-none');
+            return;
+        }
+        scannerEmptyCart.classList.add('d-none');
+        cartList.classList.remove('d-none');
+        scannerCartSummary.classList.remove('d-none');
+        clearScannerCart.classList.remove('d-none');
+        recalculateScannerTotals(safeCart);
+    }
+
+    function updateScannerCart(action, barangId, jumlah = 0, showToast = true) {
+        return requestScannerCartAction(action, { barang_id: barangId, jumlah })
+            .then(cart => {
+                renderCart(cart);
+                showMessage(action === 'remove' ? 'Produk berhasil dihapus dari keranjang.' : 'Jumlah produk diperbarui.', 'info');
+                if (action === 'remove' && showToast) window.showAppToast('Produk berhasil dihapus dari keranjang.');
+            })
+            .catch(error => {
+                window.showAppToast(error.message || 'Jumlah produk gagal diperbarui.', 'danger');
+            });
+    }
+
+    cartList.addEventListener('click', async function(event) {
+        const control = event.target.closest('[data-action]');
+        if (!control) return;
+        const row = control.closest('.scanner-cart-item');
+        if (control.dataset.action === 'discount') {
+            try {
+                const cart = await requestScannerCartAction('discount', {
+                    barang_id: control.dataset.id,
+                    diskon_tipe: row.querySelector('[data-discount-type]').value,
+                    diskon_nilai: row.querySelector('[data-discount-value]').value,
+                });
+                renderCart(cart);
+                window.showAppToast('Diskon produk berhasil diperbarui.');
+            } catch (error) {
+                window.showAppToast(error.message || 'Diskon produk gagal diperbarui.', 'danger');
+            }
+            return;
+        }
+        if (control.dataset.action === 'clear_discount') {
+            try {
+                const cart = await requestScannerCartAction('clear_discount', {
+                    barang_id: control.dataset.id,
+                });
+                renderCart(cart);
+                window.showAppToast('Diskon produk dihapus.');
+            } catch (error) {
+                window.showAppToast(error.message || 'Diskon produk gagal dihapus.', 'danger');
+            }
+            return;
+        }
+        const currentQuantity = Number(row.querySelector('.scanner-qty-control span').textContent);
+        if (control.dataset.action === 'increase') {
+            updateScannerCart('update', control.dataset.id, currentQuantity + 1, false);
+            return;
+        }
+        if (control.dataset.action === 'decrease' && currentQuantity > 1) {
+            updateScannerCart('update', control.dataset.id, currentQuantity - 1, false);
+            return;
+        }
+
+        const confirmed = await window.confirmAction('Hapus produk ini dari keranjang?', { title: 'Hapus Produk', confirmText: 'Ya, Hapus' });
+        if (!confirmed) return;
+        row.classList.add('is-removing');
+        await new Promise(resolve => window.setTimeout(resolve, 200));
+        updateScannerCart('remove', control.dataset.id);
+    });
+
+    clearScannerCart.addEventListener('click', async function() {
+        const confirmed = await window.confirmAction('Semua produk di keranjang scanner akan dihapus.', { title: 'Kosongkan Keranjang', confirmText: 'Ya, Kosongkan' });
+        if (!confirmed) return;
+        const itemIds = [...cartList.querySelectorAll('.remove-scanned-item')].map(button => button.dataset.id);
+        for (const itemId of itemIds) {
+            await updateScannerCart('remove', itemId, 0, false);
+        }
+        window.showAppToast('Keranjang scanner berhasil dikosongkan.');
+    });
+
+    scannerCheckoutForm.addEventListener('submit', async event => {
+        if (scannerCheckoutConfirmed) return;
+        event.preventDefault();
+        const customerName = scannerCustomerName.value.trim();
+        try {
+            if (customerName && !scannerMemberId.value) {
+                window.clearTimeout(scannerMemberLookupTimer);
+                const lookupSequence = ++scannerMemberLookupSequence;
+                const response = await fetch(`{{ url_for('main.member_lookup') }}?nama=${encodeURIComponent(customerName)}`);
+                const data = await response.json();
+                if (lookupSequence === scannerMemberLookupSequence && scannerCustomerName.value.trim() === customerName && data.success) {
+                    await applyScannerMemberMatch(data.member);
+                } else {
+                    scannerMemberLookupStatus.textContent = 'Nama ini bukan member aktif; diskon tidak tersedia.';
+                    await scannerMemberCartQueue;
+                }
+            } else {
+                await scannerMemberCartQueue;
+            }
+            const review = document.getElementById('scannerCheckoutReview');
+            review.replaceChildren();
+            currentCart.forEach(item => {
+                const row = document.createElement('div');
+                row.className = 'scanner-checkout-review-row';
+                const name = document.createElement('span');
+                name.textContent = `${item.nama_barang} × ${item.jumlah}`;
+                const subtotal = document.createElement('strong');
+                subtotal.textContent = formatScannerRupiah(item.subtotal);
+                row.append(name, subtotal);
+                if (Number(item.diskon_nominal) > 0) {
+                    const discountNote = document.createElement('small');
+                    discountNote.className = 'd-block text-success';
+                    discountNote.textContent = `Diskon ${formatScannerRupiah(item.diskon_nominal)}`;
+                    name.appendChild(discountNote);
+                }
+                review.appendChild(row);
+            });
+
+            const total = currentCart.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
+            const discount = currentCart.reduce((sum, item) => sum + Number(item.diskon_nominal || 0), 0);
+            document.getElementById('scannerCheckoutDiscount').textContent = '-' + formatScannerRupiah(discount);
+            document.getElementById('scannerCheckoutTotal').textContent = formatScannerRupiah(total);
+            document.getElementById('scannerCheckoutMethod').textContent = scannerCheckoutForm.elements.metode_pembayaran.selectedOptions[0].textContent;
+            document.getElementById('scannerCheckoutPaid').textContent = formatScannerRupiah(window.parseIndonesianNumber(document.getElementById('scannerAmountPaid').value));
+            document.getElementById('scannerCheckoutCustomer').textContent = customerName
+                ? `Pelanggan: ${customerName}${scannerMemberId.value ? ' (Member)' : ''}`
+                : scannerMemberId.value ? 'Pelanggan member terverifikasi.' : 'Nama pelanggan belum diisi.';
+            scannerCheckoutModal.show();
+        } catch (error) {
+            window.showAppToast(error.message || 'Data diskon member tidak dapat diperbarui.', 'danger');
+        }
+    });
+
+    document.getElementById('scannerConfirmCheckout').addEventListener('click', () => {
+        scannerCheckoutConfirmed = true;
+        scannerCheckoutModal.hide();
+        scannerCheckoutForm.requestSubmit();
+    });
+
+    function showMessage(message, type = 'info') {
+        const alertClass = type === 'success' ? 'alert-success' : type === 'danger' ? 'alert-danger' : 'alert-info';
+        const alert = document.createElement('div');
+        alert.className = `alert ${alertClass} mb-0`;
+        alert.textContent = message;
+        scanResult.replaceChildren(alert);
+    }
+
+    function setScannerStatus(text, type = 'info') {
+        const className = type === 'danger' ? 'text-danger' : type === 'success' ? 'text-success' : 'text-muted';
+        document.getElementById('scannerStatus').textContent = `Status: ${text}`;
+        document.getElementById('scannerStatus').className = `scanner-status ms-md-2 ${className}`;
+    }
+
+    function setExternalStatus(text, ready = false) {
+        scannerExternalStatusText.textContent = text;
+        scannerExternalStatus.classList.toggle('is-ready', ready);
+    }
+
+    function focusExternalBarcode() {
+        if (scannerMode === 'external' && !document.hidden) {
+            scannerExternalBarcode.focus({ preventScroll: true });
+        }
+    }
+
+    function showScannerMode(mode, saveChoice = false) {
+        let nextMode = mode === 'external' ? 'external' : 'camera';
+        if (nextMode === 'camera' && !scannerCameraEnabled) {
+            if (!scannerExternalEnabled) return;
+            nextMode = 'external';
+        }
+        if (nextMode === 'external' && !scannerExternalEnabled) {
+            if (!scannerCameraEnabled) return;
+            nextMode = 'camera';
+        }
+        if (nextMode === 'external') stopScanner();
+
+        scannerMode = nextMode;
+        const isCameraMode = scannerMode === 'camera';
+        scannerCameraPanel.classList.toggle('d-none', !isCameraMode);
+        scannerExternalPanel.classList.toggle('d-none', isCameraMode);
+        scannerCameraModeButton.classList.toggle('is-active', isCameraMode);
+        scannerExternalModeButton.classList.toggle('is-active', !isCameraMode);
+        scannerCameraModeButton.setAttribute('aria-pressed', String(isCameraMode));
+        scannerExternalModeButton.setAttribute('aria-pressed', String(!isCameraMode));
+
+        if (saveChoice) {
+            try {
+                window.localStorage.setItem(scannerModeStorageKey, scannerMode);
+            } catch (error) {
+                console.error('Scanner mode could not be saved.', error);
+                window.showAppToast('Pilihan mode scanner tidak dapat disimpan di browser ini.', 'danger');
+            }
+        }
+
+        if (!isCameraMode) {
+            setExternalStatus('Siap menerima input scanner', true);
+            window.setTimeout(focusExternalBarcode, 0);
+        }
+    }
+
+    const scanQueue = [];
+    let scanQueueActive = false;
+
+    function queueBarcodeScan(barcode, source) {
+        const normalizedBarcode = String(barcode || '').trim();
+        if (!normalizedBarcode) return;
+        scanQueue.push({ barcode: normalizedBarcode, source: source });
+        processScanQueue();
+    }
+
+    async function processScanQueue() {
+        if (scanQueueActive) return;
+        scanQueueActive = true;
+        try {
+            while (scanQueue.length > 0) {
+                const scan = scanQueue.shift();
+                try {
+                    const response = await fetch('{{ url_for('main.scan_barcode') }}', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ barcode: scan.barcode, mode: scan.source })
+                    });
+                    const data = await response.json();
+                    if (response.ok && data.success && data.barang) {
+                        if (scan.source === 'camera') playScanBeep();
+                        showMessage(`Produk ditemukan: ${data.barang.nama_barang} (Rp ${Number(data.barang.harga_jual).toLocaleString('id-ID')})`, 'success');
+                        renderCart(data.cart, data.barang.id);
+                        window.showAppToast(`${data.barang.nama_barang} ditambahkan ke keranjang.`);
+                    } else {
+                        const message = data.message || 'Barang tidak ditemukan.';
+                        showMessage(message, 'danger');
+                        window.showAppToast(message, 'danger');
+                    }
+                } catch (error) {
+                    console.error(error);
+                    showMessage('Gagal memeriksa barcode. Periksa koneksi lalu coba lagi.', 'danger');
+                    window.showAppToast('Gagal memeriksa barcode. Periksa koneksi lalu coba lagi.', 'danger');
+                }
+
+                if (scannerMode === 'external') {
+                    setExternalStatus('Siap menerima scan berikutnya', true);
+                } else {
+                    setScannerStatus('siap scan ulang', 'success');
+                }
+            }
+        } finally {
+            scanQueueActive = false;
+            focusExternalBarcode();
+            if (scanQueue.length > 0) processScanQueue();
+        }
+    }
+
+    function startScanner() {
+        if (!scannerCameraEnabled || scannerActive || scannerInitializing || scannerMode !== 'camera') return;
+        if (!window.Quagga) {
+            showMessage('QuaggaJS tidak tersedia. Periksa koneksi internet atau muat ulang halaman.', 'danger');
+            setScannerStatus('offline', 'danger');
+            return;
+        }
+
+        const generation = ++scannerGeneration;
+        scannerInitializing = true;
+        setScannerStatus('menyambungkan kamera...', 'info');
+        const isMobileCamera = window.matchMedia('(max-width: 767.98px)').matches
+            || navigator.maxTouchPoints > 1;
+
+        Quagga.init({
+            inputStream: {
+                type: 'LiveStream',
+                target: scannerContainer,
+                constraints: {
+                    facingMode: 'environment',
+                    width: { min: 640, ideal: isMobileCamera ? 1280 : 1280 },
+                    height: { min: 480, ideal: isMobileCamera ? 720 : 720 }
+                }
+            },
+            frequency: isMobileCamera ? 15 : 10,
+            decoder: {
+                readers: ['ean_reader', 'code_128_reader', 'code_39_reader', 'upc_reader', 'upc_e_reader']
+            },
+            locate: true,
+            locator: {
+                patchSize: isMobileCamera ? 'small' : 'medium',
+                halfSample: !isMobileCamera
+            }
+        }, function(error) {
+            scannerInitializing = false;
+            if (generation !== scannerGeneration || scannerMode !== 'camera') {
+                if (!error) Quagga.stop();
+                return;
+            }
+            if (error) {
+                console.error(error);
+                showMessage(`Gagal memulai scanner: ${error.message || error}`, 'danger');
+                setScannerStatus('offline', 'danger');
+                return;
+            }
+
+            try {
+                Quagga.onDetected(handleDetected);
+                Quagga.start();
+                scannerActive = true;
+            } catch (startError) {
+                console.error(startError);
+                showMessage('Gagal mengaktifkan kamera. Periksa izin kamera lalu coba lagi.', 'danger');
+                setScannerStatus('offline', 'danger');
+                return;
+            }
+
+            if (isMobileCamera) {
+                window.setTimeout(() => {
+                    const track = Quagga.CameraAccess?.getActiveTrack?.();
+                    const zoomRange = track?.getCapabilities?.().zoom;
+                    if (!track?.applyConstraints || typeof zoomRange?.max !== 'number') return;
+
+                    const minZoom = zoomRange.min ?? 1;
+                    const zoom = 1;
+                    if (zoom < minZoom || zoom > zoomRange.max) return;
+
+                    track.applyConstraints({ advanced: [{ zoom }] }).catch(error => {
+                        console.warn('Automatic camera zoom is unavailable.', error);
+                    });
+                }, 150);
+            }
+            showMessage('Scanner aktif. Arahkan kamera ke barcode.', 'success');
+            setScannerStatus('aktif', 'success');
+        });
+    }
+
+    function stopScanner() {
+        const wasActive = scannerActive;
+        const wasInitializing = scannerInitializing;
+        scannerGeneration += 1;
+        scannerActive = false;
+        scannerInitializing = false;
+
+        if (window.Quagga && wasActive) {
+            Quagga.offDetected(handleDetected);
+        }
+        if (window.Quagga && (wasActive || wasInitializing)) {
+            try {
+                Quagga.stop();
+            } catch (error) {
+                console.warn('Scanner camera was already stopped.', error);
+            }
+        }
+        window.clearTimeout(cameraBarcodeTimeout);
+        cameraLastBarcode = '';
+        scannerContainer.replaceChildren();
+        setScannerStatus('offline', 'info');
+    }
+
+    function handleDetected(result) {
+        const barcode = result && result.codeResult && result.codeResult.code;
+        if (!barcode || scannerMode !== 'camera') return;
+
+        if (barcode === cameraLastBarcode) {
+            window.clearTimeout(cameraBarcodeTimeout);
+            cameraBarcodeTimeout = window.setTimeout(() => {
+                cameraLastBarcode = '';
+            }, 1200);
+            return;
+        }
+
+        cameraLastBarcode = barcode;
+        window.clearTimeout(cameraBarcodeTimeout);
+        cameraBarcodeTimeout = window.setTimeout(() => {
+            cameraLastBarcode = '';
+        }, 1200);
+        queueBarcodeScan(barcode, 'camera');
+    }
+
+    let externalBarcodeTimer;
+
+    function consumeExternalBarcode() {
+        window.clearTimeout(externalBarcodeTimer);
+        const barcode = scannerExternalBarcode.value.trim();
+        scannerExternalBarcode.value = '';
+        if (!barcode) return;
+
+        setExternalStatus('Barcode diterima, mencari produk...', true);
+        queueBarcodeScan(barcode, 'external');
+        focusExternalBarcode();
+    }
+
+    scannerCameraModeButton.addEventListener('click', () => {
+        showScannerMode('camera', true);
+        startScanner();
+    });
+    scannerExternalModeButton.addEventListener('click', () => showScannerMode('external', true));
+    scannerStartButton.addEventListener('click', startScanner);
+    scannerStopButton.addEventListener('click', stopScanner);
+
+    scannerExternalBarcode.addEventListener('input', () => {
+        if (!scannerExternalBarcode.value.trim()) return;
+        setExternalStatus('Input barcode terdeteksi', true);
+        window.clearTimeout(externalBarcodeTimer);
+        externalBarcodeTimer = window.setTimeout(consumeExternalBarcode, 250);
+    });
+
+    scannerExternalBarcode.addEventListener('keydown', event => {
+        if (event.key !== 'Enter' && !(event.key === 'Tab' && scannerExternalBarcode.value.trim())) return;
+        event.preventDefault();
+        consumeExternalBarcode();
+    });
+
+    scannerExternalBarcode.addEventListener('blur', () => {
+        window.setTimeout(() => {
+            if (scannerMode === 'external' && document.activeElement === document.body) {
+                focusExternalBarcode();
+            }
+        }, 0);
+    });
+
+    document.getElementById('scannerExternalSubmit').addEventListener('click', consumeExternalBarcode);
+    window.addEventListener('focus', focusExternalBarcode);
+    document.addEventListener('visibilitychange', focusExternalBarcode);
+
+    scannerMode = scannerCameraEnabled ? 'camera' : (scannerExternalEnabled ? 'external' : '');
+    try {
+        const savedMode = window.localStorage.getItem(scannerModeStorageKey);
+        if (
+            (savedMode === 'camera' && scannerCameraEnabled)
+            || (savedMode === 'external' && scannerExternalEnabled)
+        ) scannerMode = savedMode;
+    } catch (error) {
+        console.warn('Saved scanner mode could not be read.', error);
+    }
+    if (scannerMode) showScannerMode(scannerMode);
+</script>
+{% endblock %}

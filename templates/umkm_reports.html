@@ -1,0 +1,87 @@
+{% extends "umkm_base.html" %}
+{% block title %}Laporan Keuangan UMKM - SICATAT.IN{% endblock %}
+{% block content %}
+<header class="umkm-heading"><div><h1>Laporan Keuangan</h1><p>Neraca saldo, laba-rugi, arus kas, perubahan modal, dan posisi keuangan usaha.</p></div></header>
+<section class="umkm-card mb-3">
+    <div class="umkm-card-body">
+        <form class="row g-2 align-items-end" method="get">
+            <div class="col-sm-4"><label class="form-label" for="start_date">Periode dari</label><input class="form-control" type="date" id="start_date" name="start_date" value="{{ start_date }}" required></div>
+            <div class="col-sm-4"><label class="form-label" for="end_date">Sampai</label><input class="form-control" type="date" id="end_date" name="end_date" value="{{ end_date }}" required></div>
+            <div class="col-sm-2"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-search me-1" aria-hidden="true"></i>Tampilkan</button></div>
+            <div class="col-sm-2">
+                <div class="d-grid gap-2">
+                    <button class="btn btn-outline-danger" type="submit" formaction="{{ url_for('main.umkm_reports_pdf') }}" formmethod="get"><i class="bi bi-file-earmark-pdf me-1" aria-hidden="true"></i>Unduh PDF</button>
+                    <button class="btn btn-outline-success" type="submit" formaction="{{ url_for('main.umkm_reports_excel') }}" formmethod="get"><i class="bi bi-file-earmark-excel me-1" aria-hidden="true"></i>Unduh Excel</button>
+                </div>
+            </div>
+        </form>
+        <p class="small text-muted mb-0 mt-3"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>PDF disusun sebagai laporan keuangan formal siap cetak A4. Excel berisi satu lembar kerja untuk setiap laporan.</p>
+    </div>
+</section>
+<div class="d-grid gap-3">
+    <section class="umkm-card">
+        <div class="umkm-card-head"><div><h2>Neraca Saldo</h2><span class="small text-muted">Saldo kumulatif sampai {{ end_date }}</span></div></div>
+        <div class="table-responsive"><table class="table umkm-table"><thead><tr><th>Kode</th><th>Akun</th><th class="text-end">Debit</th><th class="text-end">Kredit</th><th class="text-end">Saldo</th></tr></thead><tbody>
+            {% for item in reports.trial_balance %}<tr><td>{{ item.account_code }}</td><td>{{ item.account_name }}</td><td class="text-end">{% if item.trial_debit %}{{ item.trial_debit|id_number }}{% else %}-{% endif %}</td><td class="text-end">{% if item.trial_credit %}{{ item.trial_credit|id_number }}{% else %}-{% endif %}</td><td class="text-end">{{ item.balance|id_number }}</td></tr>{% endfor %}
+        </tbody><tfoot><tr class="fw-bold"><td colspan="2">Total</td><td class="text-end">{{ reports.trial_debit|id_number }}</td><td class="text-end">{{ reports.trial_credit|id_number }}</td><td class="text-end">-</td></tr></tfoot></table></div>
+    </section>
+    <div class="row g-3">
+        <div class="col-lg-6"><section class="umkm-card h-100">
+            <div class="umkm-card-head"><div><h2>Laba-Rugi</h2><span class="small text-muted">{{ start_date }} — {{ end_date }}</span></div></div>
+            <div class="table-responsive"><table class="table"><tbody>
+                <tr><td>Pendapatan bersih</td><td class="text-end">Rp {{ reports.income|id_number }}</td></tr>
+                <tr><td>Beban dan HPP</td><td class="text-end">Rp {{ reports.expenses|id_number }}</td></tr>
+                <tr class="fw-bold"><td>Laba / (Rugi) bersih</td><td class="text-end">Rp {{ reports.profit|id_number }}</td></tr>
+            </tbody></table></div>
+        </section></div>
+        <div class="col-lg-6"><section class="umkm-card h-100">
+            <div class="umkm-card-head"><div><h2>Arus Kas</h2><span class="small text-muted">{{ start_date }} — {{ end_date }}</span></div></div>
+            <div class="table-responsive"><table class="table"><tbody>
+                <tr><td>Saldo kas awal periode</td><td class="text-end">Rp {{ reports.cash_flow_opening_balance|id_number }}</td></tr>
+                <tr><td>Aktivitas operasional</td><td class="text-end">Rp {{ reports.cash_flow.operasional|id_number }}</td></tr>
+                <tr><td>Aktivitas investasi</td><td class="text-end">Rp {{ reports.cash_flow.investasi|id_number }}</td></tr>
+                <tr><td>Aktivitas pendanaan</td><td class="text-end">Rp {{ reports.cash_flow.pendanaan|id_number }}</td></tr>
+                <tr class="fw-bold"><td>Kenaikan / (Penurunan) Kas</td><td class="text-end">Rp {{ reports.cash_flow_total|id_number }}</td></tr>
+                <tr class="fw-bold"><td>Saldo kas akhir periode</td><td class="text-end">Rp {{ reports.cash_flow_ending_balance|id_number }}</td></tr>
+            </tbody></table></div>
+            <div class="px-3 pb-3 small text-muted">Saldo kas awal mengambil saldo Neraca Awal dan saldo sebelum periode. Jurnal saldo awal dan nonkas tidak dihitung sebagai arus periode.</div>
+        </section></div>
+    </div>
+    <section class="umkm-card">
+        <div class="umkm-card-head"><div><h2>Rasio Keuangan</h2><span class="small text-muted">Indikator sederhana untuk periode terpilih</span></div></div>
+        <div class="table-responsive"><table class="table"><thead><tr><th>Analisis</th><th class="text-end">Hasil</th></tr></thead><tbody>
+            {% for label, value, unit in reports.ratios %}<tr><td>{{ label }}</td><td class="text-end">{% if value is none %}<span class="text-muted">Belum dapat dihitung</span>{% elif unit == '%' %}{{ '%.2f'|format(value) }}%{% else %}{{ '%.2f'|format(value) }} {{ unit }}{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div>
+        <div class="px-3 pb-3 small text-muted">Rasio perputaran menggunakan saldo awal dan akhir yang tersedia. Hasil merupakan indikator, bukan pengganti analisis akuntan.</div>
+    </section>
+    <section class="umkm-card">
+        <div class="umkm-card-head"><div><h2>Laporan Perubahan Modal</h2><span class="small text-muted">{{ start_date }} — {{ end_date }}</span></div></div>
+        <div class="table-responsive"><table class="table umkm-table"><tbody>
+            <tr><td>Modal awal periode</td><td class="text-end">Rp {{ reports.equity_changes.beginning|id_number }}</td></tr>
+            <tr><td>Laba / (Rugi) bersih periode ini</td><td class="text-end">Rp {{ reports.equity_changes.profit|id_number }}</td></tr>
+            <tr><td>Perubahan modal lainnya (penambahan modal / prive)</td><td class="text-end">Rp {{ reports.equity_changes.other_changes|id_number }}</td></tr>
+            <tr class="fw-bold"><td>Modal akhir periode</td><td class="text-end">Rp {{ reports.equity_changes.ending|id_number }}</td></tr>
+        </tbody></table></div>
+    </section>
+    <section class="umkm-card">
+        <div class="umkm-card-head"><div><h2>Laporan Posisi Keuangan</h2><span class="small text-muted">Per {{ end_date }}</span></div></div>
+        <div class="row g-0">
+            <div class="col-lg-6 border-end">
+                <div class="px-3 pt-3 fw-bold">ASET</div>
+                <div class="table-responsive"><table class="table">{% for item in reports.assets %}<tr><td>{{ item.account_code }} - {{ item.account_name }}</td><td class="text-end">Rp {{ item.balance|id_number }}</td></tr>{% endfor %}<tr class="fw-bold"><td>Total Aset</td><td class="text-end">Rp {{ reports.asset_total|id_number }}</td></tr></table></div>
+            </div>
+            <div class="col-lg-6">
+                <div class="px-3 pt-3 fw-bold">LIABILITAS &amp; EKUITAS</div>
+                <div class="table-responsive"><table class="table">
+                    {% for item in reports.liabilities %}<tr><td>{{ item.account_code }} - {{ item.account_name }}</td><td class="text-end">Rp {{ item.balance|id_number }}</td></tr>{% endfor %}
+                    <tr class="table-light"><td colspan="2" class="fw-bold">Ekuitas</td></tr>
+                    {% for item in reports.equity %}<tr><td>{{ item.account_code }} - {{ item.account_name }}</td><td class="text-end">Rp {{ item.balance|id_number }}</td></tr>{% endfor %}
+                    <tr><td>Laba ditahan sebelum periode</td><td class="text-end">Rp {{ reports.retained_earnings|id_number }}</td></tr>
+                    <tr><td>Laba / (Rugi) periode ini</td><td class="text-end">Rp {{ reports.profit|id_number }}</td></tr>
+                    <tr class="fw-bold"><td>Total Liabilitas &amp; Ekuitas</td><td class="text-end">Rp {{ (reports.liability_total + reports.total_equity)|id_number }}</td></tr>
+                </table></div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

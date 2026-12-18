@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+
+{% block title %}Pengaturan Struk - SICATAT.IN{% endblock %}
+
+{% block content %}
+<style>
+    .receipt-settings-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; }
+    .receipt-settings-card-head { align-items: center; border-bottom: 1px solid var(--border); display: flex; gap: 0.8rem; padding: 1.1rem 1.25rem; }
+    .receipt-settings-icon { align-items: center; background: var(--brand-soft); border-radius: 12px; color: var(--brand-ink); display: inline-flex; flex: 0 0 42px; height: 42px; justify-content: center; }
+    .receipt-settings-card-head h2 { color: var(--ink); font-size: 0.95rem; font-weight: 800; margin: 0; }
+    .receipt-settings-card-head p { color: var(--muted); font-size: 0.7rem; margin: 0.15rem 0 0; }
+    .receipt-settings-card-body { padding: 1.25rem; }
+    .receipt-settings-tip { background: #f5f7ff; border: 1px solid #e0e7ff; border-radius: 13px; color: #475569; font-size: 0.75rem; line-height: 1.6; padding: 0.85rem 1rem; }
+    .receipt-preview-paper { background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; box-shadow: 0 12px 30px rgba(15, 23, 42, .06); color: #334155; font: 0.75rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; margin: 0 auto; max-width: 310px; padding: 1.25rem; text-align: center; }
+    .receipt-preview-paper img { display: block; margin: 0 auto 0.5rem; max-height: 52px; max-width: 110px; object-fit: contain; }
+    .receipt-preview-paper strong { color: #0f172a; display: block; font-size: 0.85rem; }
+    .receipt-preview-paper p { margin: 0.15rem 0; overflow-wrap: anywhere; }
+    .receipt-preview-paper hr { border: 0; border-top: 1px dashed #94a3b8; margin: 0.8rem 0; opacity: 1; }
+    .receipt-preview-footer { color: #475569; min-height: 2.4em; overflow-wrap: anywhere; white-space: pre-line; }
+    .receipt-preview-footer strong { display: inline; font-size: inherit; font-weight: 900; }
+    .receipt-format-toolbar { align-items: center; display: flex; gap: 0.55rem; margin-bottom: 0.5rem; }
+    .receipt-format-button { align-items: center; background: #f5f7ff; border: 1px solid #dbe3f4; border-radius: 8px; color: var(--brand-ink); display: inline-flex; height: 34px; justify-content: center; width: 36px; }
+    .receipt-format-button:hover { background: #e9edff; }
+    @media (max-width: 767.98px) {
+        .receipt-settings-card-head, .receipt-settings-card-body { padding: 1rem; }
+    }
+</style>
+
+<main class="receipt-settings-page">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-receipt-cutoff" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Penjualan</span>
+                <h1>Pengaturan Struk</h1>
+                <p>Atur teks pesan yang dicetak pada bagian bawah struk.</p>
+            </div>
+        </div>
+        <div class="page-heading-actions">
+            {% if can_permission(session.get('role'), 'menu.settings') %}<a href="{{ url_for('main.settings') }}" class="btn btn-outline-secondary"><i class="bi bi-sliders2 me-1" aria-hidden="true"></i>Pengaturan Toko</a>{% endif %}
+        </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-12 col-lg-7">
+            <section class="receipt-settings-card" aria-labelledby="receiptSettingsTitle">
+                <div class="receipt-settings-card-head">
+                    <span class="receipt-settings-icon"><i class="bi bi-chat-square-text" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="receiptSettingsTitle">Teks penutup struk</h2>
+                        <p>Pesan ini muncul setelah rincian transaksi.</p>
+                    </div>
+                </div>
+                <div class="receipt-settings-card-body">
+                    <form method="POST" action="{{ url_for('main.pengaturan_struk') }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold" for="footerMessage">Pesan pada struk</label>
+                            <div class="receipt-format-toolbar" role="toolbar" aria-label="Pemformatan pesan struk">
+                                <button class="receipt-format-button" id="receiptBoldButton" type="button" aria-label="Tebalkan teks yang dipilih" title="Tebalkan teks yang dipilih"><strong>B</strong></button>
+                                <span class="form-text">Blok teks, lalu tekan B untuk menebalkan.</span>
+                            </div>
+                            <textarea id="footerMessage" name="footer_message" class="form-control" rows="3" maxlength="255" placeholder="Contoh: Terima kasih atas kunjungan Anda">{{ settings.footer_message or '' }}</textarea>
+                            <div class="d-flex justify-content-between gap-3 mt-2">
+                                <span class="form-text">Maksimal 255 karakter. Jika kosong, pesan default akan digunakan.</span>
+                                <span class="form-text text-nowrap"><span id="footerMessageCount">{{ (settings.footer_message or '')|length }}</span>/255</span>
+                            </div>
+                            <div class="form-text text-danger" id="receiptFormatStatus" aria-live="polite"></div>
+                        </div>
+                        <div class="receipt-settings-tip mb-4">
+                            <i class="bi bi-info-circle me-1" aria-hidden="true"></i>
+                            Nama toko, alamat, telepon, dan logo pada struk tetap diatur melalui Pengaturan Toko.
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check2-circle me-2" aria-hidden="true"></i>Simpan Teks Struk</button>
+                    </form>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-12 col-lg-5">
+            <section class="receipt-settings-card" aria-labelledby="receiptPreviewTitle">
+                <div class="receipt-settings-card-head">
+                    <span class="receipt-settings-icon"><i class="bi bi-eye" aria-hidden="true"></i></span>
+                    <div>
+                        <h2 id="receiptPreviewTitle">Pratinjau</h2>
+                        <p>Contoh tampilan pesan di bagian bawah struk.</p>
+                    </div>
+                </div>
+                <div class="receipt-settings-card-body">
+                    <div class="receipt-preview-paper">
+                        {% if settings.logo %}
+                        <img src="{{ url_for('static', filename='uploads/' ~ settings.logo) }}" alt="">
+                        {% else %}
+                        <strong>{{ settings.nama_toko or 'SICATAT.IN' }}</strong>
+                        {% endif %}
+                        {% if settings.alamat %}<p>{{ settings.alamat }}</p>{% endif %}
+                        {% if settings.telepon %}<p>{{ settings.telepon }}</p>{% endif %}
+                        <hr>
+                        <p>Kode transaksi: AB3K7D2M9Q</p>
+                        <p>Produk × 1 <span class="float-end">Rp 10.000</span></p>
+                        <hr>
+                        <strong>Total Bayar: Rp 10.000</strong>
+                        <hr>
+                        <div class="receipt-preview-footer" id="receiptFooterPreview">{{ (settings.footer_message or 'Terima kasih atas kunjungan Anda')|receipt_message }}</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+</main>
+
+<script>
+    const footerMessageInput = document.getElementById('footerMessage');
+    const footerMessageCount = document.getElementById('footerMessageCount');
+    const receiptFooterPreview = document.getElementById('receiptFooterPreview');
+    const receiptBoldButton = document.getElementById('receiptBoldButton');
+    const receiptFormatStatus = document.getElementById('receiptFormatStatus');
+    const defaultReceiptFooter = {{ 'Terima kasih atas kunjungan Anda'|tojson }};
+
+    const renderReceiptFooterPreview = (message) => {
+        receiptFooterPreview.replaceChildren();
+        const boldPattern = /\*\*([\s\S]+?)\*\*/g;
+        let lastIndex = 0;
+        let match;
+        while ((match = boldPattern.exec(message)) !== null) {
+            receiptFooterPreview.append(document.createTextNode(message.slice(lastIndex, match.index)));
+            const boldText = document.createElement('strong');
+            boldText.textContent = match[1];
+            receiptFooterPreview.append(boldText);
+            lastIndex = boldPattern.lastIndex;
+        }
+        receiptFooterPreview.append(document.createTextNode(message.slice(lastIndex)));
+    };
+
+    const updateReceiptPreview = () => {
+        const message = footerMessageInput.value.trim() || defaultReceiptFooter;
+        footerMessageCount.textContent = String(footerMessageInput.value.length);
+        renderReceiptFooterPreview(message);
+    };
+
+    footerMessageInput.addEventListener('input', () => {
+        receiptFormatStatus.textContent = '';
+        updateReceiptPreview();
+    });
+
+    receiptBoldButton.addEventListener('mousedown', (event) => event.preventDefault());
+    receiptBoldButton.addEventListener('click', () => {
+        const value = footerMessageInput.value;
+        const start = footerMessageInput.selectionStart;
+        const end = footerMessageInput.selectionEnd;
+        let updatedValue;
+        let selectionStart;
+        let selectionEnd;
+
+        if (start === end) {
+            const placeholder = 'teks tebal';
+            const formatted = `**${placeholder}**`;
+            updatedValue = value.slice(0, start) + formatted + value.slice(end);
+            selectionStart = start + 2;
+            selectionEnd = selectionStart + placeholder.length;
+        } else if (value.slice(start - 2, start) === '**' && value.slice(end, end + 2) === '**') {
+            updatedValue = value.slice(0, start - 2) + value.slice(start, end) + value.slice(end + 2);
+            selectionStart = start - 2;
+            selectionEnd = end - 2;
+        } else {
+            const selectedText = value.slice(start, end);
+            updatedValue = value.slice(0, start) + `**${selectedText}**` + value.slice(end);
+            selectionStart = start + 2;
+            selectionEnd = selectionStart + selectedText.length;
+        }
+
+        if (updatedValue.length > footerMessageInput.maxLength) {
+            receiptFormatStatus.textContent = 'Teks terlalu panjang untuk ditambahkan format tebal.';
+            return;
+        }
+
+        footerMessageInput.value = updatedValue;
+        footerMessageInput.focus();
+        footerMessageInput.setSelectionRange(selectionStart, selectionEnd);
+        footerMessageInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    updateReceiptPreview();
+</script>
+{% endblock %}

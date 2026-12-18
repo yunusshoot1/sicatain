@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Hak Akses Admin - SICATAT.IN{% endblock %}
+{% block content %}
+<style>
+.roles-page{--rp-radius:18px}.rp-hero{background:linear-gradient(120deg,#312e81,#4f46e5 62%,#7c3aed);border-radius:21px;color:#fff;margin-bottom:1rem;padding:1.35rem 1.55rem}.rp-hero h1{color:#fff;font-size:1.35rem;font-weight:800;margin:.25rem 0}.rp-hero p{color:#e0e7ff;font-size:.72rem;margin:0}.rp-panel{background:#fff;border:1px solid var(--border);border-radius:var(--rp-radius);box-shadow:var(--shadow);overflow:hidden}.rp-note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:.72rem;line-height:1.55;margin:1rem;padding:.75rem}.rp-table{font-size:.75rem;margin:0}.rp-table th{background:#f8fafc;color:#64748b;font-size:.62rem;letter-spacing:.07em;padding:.8rem;text-transform:uppercase}.rp-table td{border-color:#f1f5f9;padding:.85rem;vertical-align:middle}.rp-check{height:1.1rem;width:1.1rem}.rp-actions{border-top:1px solid var(--border);display:flex;justify-content:flex-end;padding:1rem}.rp-toolbar{padding:1rem}.rp-toolbar label{font-size:.72rem;font-weight:700;margin-bottom:.4rem}.rp-empty{padding:2rem;text-align:center;color:#64748b}
+</style>
+<main class="roles-page">
+    <section class="rp-hero">
+        <span class="page-kicker" style="color:#e0e7ff">SYSTEM CONTROL · ACCESS POLICY</span>
+        <h1>Hak Akses per Admin</h1>
+        <p>Atur akses menu secara terpisah untuk setiap akun admin.</p>
+    </section>
+
+    <section class="rp-panel">
+        {% if admins %}
+        <form class="rp-toolbar" method="get" action="{{ url_for('main.system_roles') }}">
+            <label for="admin_id">Pilih akun admin</label>
+            <select class="form-select" id="admin_id" name="admin_id" onchange="this.form.submit()">
+                {% for admin in admins %}
+                <option value="{{ admin.id }}" {% if selected_admin and selected_admin.id == admin.id %}selected{% endif %}>
+                    {{ admin.nama_lengkap }} ({{ admin.username }})
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="admin_id" value="{{ selected_admin.id }}">
+            <div class="rp-note">
+                <i class="bi bi-info-circle-fill me-1"></i>
+                Perubahan hanya berlaku untuk admin yang dipilih. Menu yang dimatikan tidak tampil dan akses langsung ke halamannya ditolak. Kamera dan scanner eksternal dapat diatur terpisah.
+            </div>
+            <div class="table-responsive">
+                <table class="table rp-table">
+                    <thead>
+                        <tr><th>Menu / Fitur</th><th class="text-center">Aktif</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for permission in permissions %}
+                        <tr>
+                            <td><strong>{{ permission_labels[permission] }}</strong></td>
+                            <td class="text-center">
+                                <input class="form-check-input rp-check" type="checkbox"
+                                       name="permission:{{ permission }}" value="1"
+                                       {% if values.get(permission, true) %}checked{% endif %}
+                                       aria-label="{{ permission_labels[permission] }} aktif">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="rp-actions">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Simpan hak akses</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="rp-empty">Belum ada akun admin yang dapat diatur.</div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

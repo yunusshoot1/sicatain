@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Pembukuan UMKM - SICATAT.IN{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-modern.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/password-strength.css') }}">
+    <script src="{{ url_for('static', filename='js/password-strength.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/navigation-scroll.js') }}" defer></script>
+    <style>
+        .umkm-heading { align-items:flex-start; display:flex; flex-wrap:wrap; gap:.8rem; justify-content:space-between; margin:0 auto 1.2rem; max-width:1200px; }
+        .umkm-heading h1 { color:var(--ink); font-size:1.35rem; font-weight:800; letter-spacing:-.03em; margin:0; }
+        .umkm-heading p { color:var(--gray); font-size:.78rem; margin:.35rem 0 0; }
+        .umkm-card { background:#fff; border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow); overflow:hidden; }
+        .umkm-card-head { align-items:center; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:.6rem; justify-content:space-between; padding:1rem 1.1rem; }
+        .umkm-card-head h2 { color:var(--ink); font-size:.92rem; font-weight:800; margin:0; }
+        .umkm-card-body { padding:1.1rem; }
+        .umkm-stat { height:100%; padding:1rem; }
+        .umkm-stat-label { color:var(--gray); font-size:.7rem; font-weight:700; }
+        .umkm-stat-value { color:var(--ink); font-size:1.25rem; font-weight:800; margin-top:.45rem; overflow-wrap:anywhere; }
+        .umkm-stat-icon { align-items:center; background:var(--brand-soft); border-radius:11px; color:var(--brand-ink); display:inline-flex; height:38px; justify-content:center; width:38px; }
+        .umkm-table { --bs-table-bg:transparent; font-size:.78rem; margin:0; vertical-align:middle; }
+        .app-content .table-responsive { border-radius:12px; }
+        .app-content .table-responsive > .table { margin-bottom:0; }
+        .umkm-table thead th { background:#f8fafc; color:#64748b; font-size:.66rem; font-weight:800; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+        .umkm-print-button { flex:0 0 auto; white-space:nowrap; }
+        .umkm-empty { color:var(--gray); padding:2rem 1rem; text-align:center; }
+        .umkm-toast-region { display:grid; gap:.65rem; pointer-events:none; position:fixed; right:1rem; top:1rem; width:min(390px,calc(100vw - 2rem)); z-index:2000; }
+        .umkm-toast { align-items:center; background:#fff; border:1px solid #d1fae5; border-radius:14px; box-shadow:0 16px 40px rgba(15,23,42,.16); color:#14532d; display:flex; gap:.7rem; opacity:0; padding:.85rem 1rem; pointer-events:auto; transform:translateX(calc(100% + 1.5rem)); transition:opacity .25s ease,transform .25s ease; }
+        .umkm-toast.is-visible { opacity:1; transform:translateX(0); }
+        .umkm-toast.is-removing { opacity:0; transform:translateX(calc(100% + 1.5rem)); }
+        .umkm-toast-icon { color:#16a34a; flex:0 0 auto; font-size:1.15rem; }
+        .umkm-toast-message { flex:1; font-size:.82rem; font-weight:700; }
+        .umkm-toast-close { background:transparent; border:0; color:#64748b; font-size:1.25rem; line-height:1; padding:0 .15rem; }
+        .umkm-profile-card { background:#fff; border:1px solid var(--border); border-radius:20px; box-shadow:var(--shadow); overflow:hidden; }
+        .umkm-profile-edit-modal .modal-content { border:0; border-radius:20px; box-shadow:var(--shadow); }
+        .umkm-profile-edit-modal .modal-header,.umkm-profile-edit-modal .modal-footer { padding:1rem 1.25rem; }
+        .umkm-profile-edit-modal .modal-body { padding:1.25rem; }
+        .umkm-profile-cover { background:var(--brand-gradient); height:116px; position:relative; }
+        .umkm-profile-cover::after { background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1px); background-size:18px 18px; content:''; inset:0; opacity:.5; position:absolute; }
+        .umkm-profile-avatar { align-items:center; background:var(--brand-gradient); border:4px solid white; border-radius:50%; box-shadow:var(--shadow); color:white; display:flex; font-size:2rem; font-weight:800; height:96px; justify-content:center; margin:-48px auto 0; overflow:hidden; position:relative; width:96px; z-index:1; }
+        .umkm-avatar-image { border-radius:inherit; height:100%; object-fit:cover; width:100%; }
+        .umkm-profile-body { padding:0 1.4rem 1.4rem; text-align:center; }
+        .umkm-profile-body h2 { font-size:1.1rem; font-weight:800; margin:.65rem 0 .1rem; }
+        .umkm-profile-meta { border-top:1px solid #f1f5f9; display:grid; gap:.65rem; margin-top:1rem; padding-top:1rem; text-align:left; }
+        .umkm-profile-item { align-items:center; background:#fbfcff; border:1px solid #eef2f9; border-radius:12px; display:flex; gap:.7rem; padding:.7rem .8rem; }
+        .umkm-profile-item i { align-items:center; background:var(--brand-soft); border-radius:9px; color:var(--brand-ink); display:inline-flex; height:34px; justify-content:center; width:34px; }
+        .umkm-profile-item span { display:flex; flex-direction:column; min-width:0; }
+        .umkm-profile-item small { color:var(--gray); font-size:.6rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+        .umkm-profile-item strong { color:#334155; font-size:.78rem; overflow-wrap:anywhere; }
+        .umkm-theme-toggle { align-items:center; background:#fff; border:1px solid var(--border); border-radius:999px; color:#475569; display:inline-flex; gap:.45rem; justify-content:center; min-height:40px; padding:.45rem .75rem; transition:background .2s ease,color .2s ease,border-color .2s ease; white-space:nowrap; }
+        .umkm-theme-toggle:hover { background:var(--brand-soft); border-color:var(--brand-border); color:var(--brand-ink); }
+        .umkm-theme-toggle span { font-size:.7rem; font-weight:800; }
+        body.umkm-dark { --ink:#e5eaf5; --gray:#a3afc4; --muted:#8c99b0; --border:#30394b; --bg:#111827; --light:#1c2535; --card-bg:#1c2535; --brand-soft:#292e50; --brand-ink:#a5b4fc; --brand-border:#41466e; --shadow:0 8px 28px rgba(0,0,0,.22); background:radial-gradient(1000px 500px at 100% -12%,rgba(63,70,130,.28),transparent 55%),#111827; color:var(--ink); }
+        body.umkm-dark .app-topbar { background:rgba(24,32,47,.92); border-color:#30394b; }
+        body.umkm-dark .topbar-heading h2,body.umkm-dark .topbar-profile-name strong { color:#e5eaf5; }
+        body.umkm-dark .topbar-date,body.umkm-dark .umkm-theme-toggle,body.umkm-dark .topbar-menu-btn { background:#202a3a; border-color:#384357; color:#d5dced; }
+        body.umkm-dark .topbar-profile:hover,body.umkm-dark .topbar-profile[aria-expanded='true'] { background:#202a3a; border-color:#384357; }
+        body.umkm-dark .app-content .umkm-card,body.umkm-dark .umkm-profile-card,body.umkm-dark .umkm-card-head,body.umkm-dark .umkm-profile-edit-modal .modal-content { background:#1c2535; color:var(--ink); }
+        body.umkm-dark .umkm-card-head { border-color:#30394b; }
+        body.umkm-dark .umkm-table { --bs-table-color:#dbe3f1; --bs-table-border-color:#30394b; }
+        body.umkm-dark .umkm-table thead th { background:#202a3a; color:#a3afc4; }
+        body.umkm-dark .umkm-profile-item { background:#202a3a; border-color:#30394b; }
+        body.umkm-dark .umkm-profile-item strong { color:#dbe3f1; }
+        body.umkm-dark .umkm-profile-meta { border-color:#30394b; }
+        body.umkm-dark .app-content .table-responsive { border:1px solid #30394b; border-radius:12px; overflow-x:auto; overflow-y:hidden; }
+        body.umkm-dark .dropdown-menu { background:#1c2535; border-color:#30394b; }
+        body.umkm-dark .dropdown-item { color:#dbe3f1; }
+        body.umkm-dark .dropdown-item:hover { background:#293449; color:#fff; }
+        body.umkm-dark .profile-dropdown-head { background:linear-gradient(135deg,#202a3a,#292e50); }
+        body.umkm-dark .profile-dropdown-head strong { color:#e5eaf5; }
+        body.umkm-dark .form-control,body.umkm-dark .form-select { background-color:#202a3a; border-color:#384357; color:#e5eaf5; }
+        body.umkm-dark .form-control::placeholder { color:#8c99b0; }
+        @media (prefers-reduced-motion:reduce) { .umkm-toast { transition:none; } }
+        @media print {
+            .app-sidebar,.app-topbar,.app-footer,.umkm-heading button,.umkm-heading .btn { display:none!important; }
+            .app-main { margin:0; }
+            .app-content { padding:0; }
+            .umkm-card { break-inside:avoid; box-shadow:none; }
+            body.umkm-printing .app-shell * { visibility:hidden!important; }
+            body.umkm-printing .umkm-print-target.is-printing,
+            body.umkm-printing .umkm-print-target.is-printing * { visibility:visible!important; }
+            body.umkm-printing .umkm-print-target.is-printing {
+                left:0!important; margin:0!important; position:absolute!important; top:0!important;
+                transform:none!important; width:100%!important;
+            }
+            body.umkm-printing .umkm-print-button { display:none!important; }
+            body.umkm-printing .app-main,body.umkm-printing .app-content { margin:0!important; padding:0!important; position:static!important; transform:none!important; }
+        }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body data-reset-navigation="{{ 'true' if g.navigation_reset|default(false) else 'false' }}">
+    {% set page_map = {
+        'main.umkm_dashboard': ('Ringkasan Pembukuan', 'PEMBUKUAN UMKM', 'bi-grid-1x2-fill'),
+        'main.umkm_cashier_sales': ('Kasir', 'INTEGRASI POS', 'bi-receipt-cutoff'),
+        'main.umkm_accounts': ('Daftar Akun', 'SIKLUS AKUNTANSI', 'bi-list-columns'),
+        'main.umkm_opening_balance': ('Neraca Awal', 'SIKLUS AKUNTANSI', 'bi-calculator'),
+        'main.umkm_journals': ('Jurnal Umum', 'SIKLUS AKUNTANSI', 'bi-journal-plus'),
+        'main.umkm_receivables': ('Piutang', 'JURNAL PEMBANTU', 'bi-person-lines-fill'),
+        'main.umkm_payables': ('Hutang', 'JURNAL PEMBANTU', 'bi-credit-card-2-front-fill'),
+        'main.umkm_ledger': ('Buku Besar', 'SIKLUS AKUNTANSI', 'bi-journal-text'),
+        'main.umkm_reports': ('Laporan Keuangan', 'LAPORAN', 'bi-file-earmark-bar-graph'),
+        'main.umkm_profile': ('Akun Saya', 'AKUN', 'bi-person-circle')
+    } %}
+    {% set page_info = page_map.get(request.endpoint, ('Pembukuan UMKM', 'SIKLUS AKUNTANSI', 'bi-journal-check')) %}
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar" aria-label="Navigasi pembukuan UMKM">
+            <div class="sidebar-brand">
+                <a class="sidebar-brand-link" href="{{ url_for('main.umkm_dashboard') }}">
+                    <span class="sidebar-logo"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+                    <span class="sidebar-brand-text"><strong>SICATAT.IN</strong><small>Pembukuan UMKM</small></span>
+                </a>
+                <button type="button" class="sidebar-close d-xl-none" id="sidebarClose" aria-label="Tutup menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
+            <div class="sidebar-scroll">
+                <nav class="sidebar-nav">
+                    <p class="sidebar-label">Pembukuan</p>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_dashboard' %}active{% endif %}" href="{{ url_for('main.umkm_dashboard') }}"><span class="sidebar-icon"><i class="bi bi-grid-1x2-fill"></i></span><span>Ringkasan</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_cashier_sales' %}active{% endif %}" href="{{ url_for('main.umkm_cashier_sales') }}"><span class="sidebar-icon"><i class="bi bi-receipt-cutoff"></i></span><span>Kasir</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_accounts' %}active{% endif %}" href="{{ url_for('main.umkm_accounts') }}"><span class="sidebar-icon"><i class="bi bi-list-columns"></i></span><span>Daftar Akun</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_opening_balance' %}active{% endif %}" href="{{ url_for('main.umkm_opening_balance') }}"><span class="sidebar-icon"><i class="bi bi-calculator"></i></span><span>Neraca Awal</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_journals' %}active{% endif %}" href="{{ url_for('main.umkm_journals') }}"><span class="sidebar-icon"><i class="bi bi-journal-plus"></i></span><span>Jurnal</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_receivables' %}active{% endif %}" href="{{ url_for('main.umkm_receivables') }}"><span class="sidebar-icon"><i class="bi bi-person-lines-fill"></i></span><span>Piutang</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_payables' %}active{% endif %}" href="{{ url_for('main.umkm_payables') }}"><span class="sidebar-icon"><i class="bi bi-credit-card-2-front-fill"></i></span><span>Hutang</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_ledger' %}active{% endif %}" href="{{ url_for('main.umkm_ledger') }}"><span class="sidebar-icon"><i class="bi bi-journal-text"></i></span><span>Buku Besar</span></a>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_reports' %}active{% endif %}" href="{{ url_for('main.umkm_reports') }}"><span class="sidebar-icon"><i class="bi bi-file-earmark-bar-graph"></i></span><span>Laporan Keuangan</span></a>
+                    {% if session.get('role') == 'umkm' %}
+                    <p class="sidebar-label">Akun</p>
+                    <a class="sidebar-link {% if request.endpoint == 'main.umkm_profile' %}active{% endif %}" href="{{ url_for('main.umkm_profile') }}"><span class="sidebar-icon"><i class="bi bi-person-circle"></i></span><span>Akun Saya</span></a>
+                    {% endif %}
+                </nav>
+            </div>
+            <div class="sidebar-footer">
+                <a class="sidebar-user" href="{{ url_for('main.umkm_profile') }}">
+                    <span class="sidebar-avatar placeholder">
+                        {% if session.get('profile_photo') %}<img class="umkm-avatar-image" src="{{ url_for('static', filename='uploads/' ~ session.get('profile_photo')) }}" alt="Foto profil">
+                        {% else %}{{ (session.get('nama_lengkap') or 'U')[:1]|upper }}{% endif %}
+                    </span>
+                    <span class="sidebar-user-meta"><strong>{{ session.get('nama_lengkap') }}</strong><small>UMKM</small></span>
+                </a>
+                <a class="sidebar-logout" href="{{ url_for('main.logout') }}" title="Logout" aria-label="Logout"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </aside>
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <div class="app-main">
+            <header class="app-topbar">
+                <div class="topbar-left">
+                    <button type="button" class="topbar-menu-btn" id="sidebarToggle" aria-label="Buka menu" aria-controls="appSidebar" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button>
+                    <div class="topbar-heading"><span class="topbar-eyebrow">{{ page_info[1] }}</span><h2>{{ page_info[0] }}</h2></div>
+                </div>
+                <div class="topbar-right">
+                    <span class="topbar-date d-none d-md-inline-flex"><i class="bi bi-calendar3"></i><span id="topbarDate"></span></span>
+                    <button type="button" class="umkm-theme-toggle" id="umkmThemeToggle" aria-label="Aktifkan mode malam" aria-pressed="false" title="Ganti tema"><i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>Mode malam</span></button>
+                    <div class="dropdown">
+                        <button class="topbar-profile dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <span class="topbar-profile-avatar placeholder">
+                                {% if session.get('profile_photo') %}<img class="umkm-avatar-image" src="{{ url_for('static', filename='uploads/' ~ session.get('profile_photo')) }}" alt="Foto profil">
+                                {% else %}{{ (session.get('nama_lengkap') or 'U')[:1]|upper }}{% endif %}
+                            </span>
+                            <span class="topbar-profile-name"><strong>{{ session.get('nama_lengkap') }}</strong><small>UMKM</small></span><i class="bi bi-chevron-down"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end profile-dropdown-card">
+                            <li class="profile-dropdown-head"><span class="dropdown-avatar placeholder">
+                                {% if session.get('profile_photo') %}<img class="umkm-avatar-image" src="{{ url_for('static', filename='uploads/' ~ session.get('profile_photo')) }}" alt="Foto profil">
+                                {% else %}{{ (session.get('nama_lengkap') or 'U')[:1]|upper }}{% endif %}
+                            </span><strong>{{ session.get('nama_lengkap') }}</strong><small>Akun Pembukuan UMKM</small></li>
+                            <li><a class="dropdown-item" href="{{ url_for('main.umkm_profile') }}"><i class="bi bi-person me-2"></i>Akun Saya</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('main.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </header>
+            <main class="app-content page-content">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% for category, message in messages %}
+                    {% if message != 'Anda telah logout!' %}
+                    {% if category == 'umkm_toast_success' %}
+                    <span class="umkm-toast-pending" data-umkm-toast-message="{{ message }}" hidden></span>
+                    {% else %}
+                    <div class="alert alert-{{ 'success' if category == 'success' else 'danger' if category == 'danger' else 'warning' if category == 'warning' else 'info' }} alert-dismissible fade show" role="alert">
+                        {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Tutup"></button>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                    {% endfor %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </main>
+            <footer class="app-footer"><span>Pembukuan UMKM &middot; Siklus Akuntansi</span></footer>
+        </div>
+    </div>
+    <div class="umkm-toast-region" id="umkmToastRegion" aria-live="polite" aria-atomic="false"></div>
+    <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/indonesian-number-input.js') }}"></script>
+    <script>
+    (() => {
+        const region = document.getElementById('umkmToastRegion');
+        if (!region) return;
+        const dismiss = toast => {
+            toast.classList.add('is-removing');
+            window.setTimeout(() => toast.remove(), 260);
+        };
+        window.showUmkmToast = message => {
+            const toast = document.createElement('div');
+            toast.className = 'umkm-toast';
+            toast.setAttribute('role', 'status');
+            const icon = document.createElement('i');
+            icon.className = 'umkm-toast-icon bi bi-check-circle-fill';
+            icon.setAttribute('aria-hidden', 'true');
+            const text = document.createElement('span');
+            text.className = 'umkm-toast-message';
+            text.textContent = message;
+            const close = document.createElement('button');
+            close.className = 'umkm-toast-close';
+            close.type = 'button';
+            close.setAttribute('aria-label', 'Tutup notifikasi');
+            close.innerHTML = '&times;';
+            close.addEventListener('click', () => dismiss(toast));
+            toast.append(icon, text, close);
+            region.appendChild(toast);
+            window.requestAnimationFrame(() => toast.classList.add('is-visible'));
+            window.setTimeout(() => dismiss(toast), 4000);
+        };
+        document.querySelectorAll('.umkm-toast-pending').forEach(item => {
+            window.showUmkmToast(item.dataset.umkmToastMessage);
+        });
+    })();
+
+    (() => {
+        const clearPrintTarget = () => {
+            document.body.classList.remove('umkm-printing');
+            document.querySelectorAll('.umkm-print-target.is-printing').forEach(target => {
+                target.classList.remove('is-printing');
+            });
+        };
+        document.addEventListener('click', event => {
+            const button = event.target.closest('[data-print-target]');
+            if (!button) return;
+            const target = document.getElementById(button.dataset.printTarget);
+            if (!target) return;
+            clearPrintTarget();
+            target.classList.add('is-printing');
+            document.body.classList.add('umkm-printing');
+            window.print();
+        });
+        window.addEventListener('afterprint', clearPrintTarget);
+    })();
+
+    (() => {
+        const dateTarget = document.getElementById('topbarDate');
+        if (dateTarget) dateTarget.textContent = new Intl.DateTimeFormat('id-ID', {weekday:'long',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+        const themeToggle = document.getElementById('umkmThemeToggle');
+        const applyTheme = isDark => {
+            document.body.classList.toggle('umkm-dark', isDark);
+            if (!themeToggle) return;
+            themeToggle.setAttribute('aria-pressed', String(isDark));
+            themeToggle.setAttribute('aria-label', isDark ? 'Aktifkan mode siang' : 'Aktifkan mode malam');
+            themeToggle.innerHTML = isDark
+                ? '<i class="bi bi-sun-fill" aria-hidden="true"></i><span>Mode siang</span>'
+                : '<i class="bi bi-moon-stars-fill" aria-hidden="true"></i><span>Mode malam</span>';
+        };
+        let savedTheme = null;
+        try { savedTheme = localStorage.getItem('umkm-theme'); } catch (error) { /* Penyimpanan browser tidak tersedia. */ }
+        applyTheme(savedTheme === 'dark');
+        themeToggle?.addEventListener('click', () => {
+            const isDark = !document.body.classList.contains('umkm-dark');
+            applyTheme(isDark);
+            try { localStorage.setItem('umkm-theme', isDark ? 'dark' : 'light'); } catch (error) { /* Tema tetap berlaku sampai halaman ditutup. */ }
+        });
+        const sidebar = document.getElementById('appSidebar');
+        const overlay = document.getElementById('sidebarOverlay');
+        const toggle = document.getElementById('sidebarToggle');
+        const closeButton = document.getElementById('sidebarClose');
+        if (!sidebar || !toggle || !overlay) return;
+        const closeSidebar = () => {
+            sidebar.classList.remove('is-open');
+            overlay.classList.remove('is-visible');
+            document.body.classList.remove('sidebar-open');
+            toggle.setAttribute('aria-expanded', 'false');
+        };
+        const openSidebar = () => {
+            sidebar.classList.add('is-open');
+            overlay.classList.add('is-visible');
+            document.body.classList.add('sidebar-open');
+            toggle.setAttribute('aria-expanded', 'true');
+        };
+        toggle.addEventListener('click', () => sidebar.classList.contains('is-open') ? closeSidebar() : openSidebar());
+        closeButton?.addEventListener('click', closeSidebar);
+        overlay.addEventListener('click', closeSidebar);
+        sidebar.querySelectorAll('.sidebar-link').forEach(link => link.addEventListener('click', closeSidebar));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape') closeSidebar(); });
+    })();
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

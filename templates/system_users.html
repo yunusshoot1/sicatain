@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+{% block title %}Pengelolaan Pengguna - SICATAT.IN{% endblock %}
+{% block content %}
+<style>
+.system-users-page{--su-radius:18px}.su-hero{align-items:center;background:linear-gradient(120deg,#312e81,#4f46e5 62%,#7c3aed);border-radius:21px;color:#fff;display:flex;flex-wrap:wrap;justify-content:space-between;margin-bottom:1rem;padding:1.35rem 1.55rem}.su-hero h1{color:#fff;font-size:1.35rem;font-weight:800;margin:.25rem 0}.su-hero p{color:#e0e7ff;font-size:.72rem;margin:0}.su-panel{background:#fff;border:1px solid var(--border);border-radius:var(--su-radius);box-shadow:var(--shadow);margin-bottom:1rem;min-width:0}.su-filter{display:grid;gap:.7rem;grid-template-columns:2fr 1fr 1fr 1fr auto;padding:1rem}.su-table{font-size:.7rem;margin:0;min-width:980px;width:100%;table-layout:fixed}.su-table th:nth-child(1){width:16%}.su-table th:nth-child(2){width:8%}.su-table th:nth-child(3){width:15%}.su-table th:nth-child(4){width:15%}.su-table th:nth-child(5){width:22%}.su-table th:nth-child(6){width:11%}.su-table th:nth-child(7){width:13%}.su-table thead th{background:#f8fafc;color:#64748b;font-size:.59rem;letter-spacing:.08em;padding:.75rem .6rem;text-transform:uppercase;white-space:nowrap}.su-table td{border-color:#f1f5f9;padding:.7rem .6rem;vertical-align:middle;overflow-wrap:anywhere}.su-role{background:#eef2ff;border-radius:20px;color:#4338ca;font-size:.6rem;font-weight:800;padding:.25rem .5rem;text-transform:capitalize}.su-status{border-radius:20px;display:inline-block;font-size:.6rem;font-weight:800;padding:.25rem .5rem}.su-status.active{background:#ecfdf5;color:#047857}.su-status.inactive{background:#fff7ed;color:#c2410c}.su-actions{align-items:center;display:flex;flex-wrap:wrap;gap:.35rem}.su-actions form{margin:0}.su-actions .su-icon-action{align-items:center;display:inline-flex;height:34px;justify-content:center;padding:0;width:36px;flex:0 0 36px}.su-actions .btn-primary{white-space:nowrap}.su-access-fields{display:grid;gap:.35rem;min-width:0;width:100%}.su-access-fields .form-control{font-size:.68rem;min-width:0}.su-duration-presets{display:flex;flex-wrap:wrap;gap:.2rem}.su-duration-preset{background:#fff;border:1px solid #e2e8f0;border-radius:5px;color:#64748b;font-size:.55rem;padding:.12rem .25rem}.su-duration-preset.is-selected{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}.su-create{padding:1rem}.su-create h2{font-size:.9rem;font-weight:800;margin:0 0 .85rem}.su-pagination{align-items:center;display:flex;gap:.6rem;justify-content:space-between;padding:.8rem 1rem}.su-empty{color:var(--muted);padding:2rem;text-align:center}.su-modal-row,.su-modal-row td{height:0!important;padding:0!important;border:0!important}@media(max-width:980px){.su-table{min-width:1050px}.su-table th:nth-child(1){width:170px}.su-table th:nth-child(2){width:80px}.su-table th:nth-child(3){width:160px}.su-table th:nth-child(4){width:160px}.su-table th:nth-child(5){width:220px}.su-table th:nth-child(6){width:120px}.su-table th:nth-child(7){width:150px}}@media(max-width:800px){.su-filter{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.su-filter{grid-template-columns:1fr}}
+</style>
+<style>
+.su-table{min-width:1320px}.su-table th:nth-child(1){width:14%}.su-table th:nth-child(2){width:7%}.su-table th:nth-child(3){width:12%}.su-table th:nth-child(4){width:12%}.su-table th:nth-child(5){width:20%}.su-table th:nth-child(6){width:12%}.su-table th:nth-child(7){width:9%}.su-table th:nth-child(8){width:14%}
+.su-subscription-summary{line-height:1.55}.su-subscription-summary small{display:block;color:#64748b}.su-subscription-modal .modal-body{max-height:70vh;overflow:auto}.su-renewal-history{font-size:.75rem;min-width:650px}
+@media(max-width:980px){.su-table{min-width:1320px}.su-table th:nth-child(1){width:170px}.su-table th:nth-child(2){width:80px}.su-table th:nth-child(3){width:140px}.su-table th:nth-child(4){width:150px}.su-table th:nth-child(5){width:220px}.su-table th:nth-child(6){width:170px}.su-table th:nth-child(7){width:100px}.su-table th:nth-child(8){width:160px}}
+</style>
+<main class="system-users-page">
+<section class="su-hero"><div><span class="page-kicker" style="color:#e0e7ff">SUPER ADMIN · ACCOUNT CONTROL</span><h1>Pengelolaan pengguna</h1><p>Kelola akun admin, kasir, dan UMKM. Akun Super Admin dilindungi terpisah.</p></div><strong>{{ total }} akun</strong></section>
+<section class="su-panel"><form class="su-filter" method="get">
+<div><label class="form-label small fw-bold" for="suSearch">Cari akun</label><input id="suSearch" class="form-control form-control-sm" name="search" value="{{ filters.search }}" placeholder="Username atau nama"></div>
+<div><label class="form-label small fw-bold" for="suRole">Role</label><select class="form-select form-select-sm" id="suRole" name="role"><option value="">Semua role</option>{% for role in ['admin','kasir','umkm'] %}<option value="{{ role }}" {% if filters.role == role %}selected{% endif %}>{{ role|title }}</option>{% endfor %}</select></div>
+<div><label class="form-label small fw-bold" for="suStatus">Status</label><select class="form-select form-select-sm" id="suStatus" name="status"><option value="">Semua status</option><option value="active" {% if filters.status=='active' %}selected{% endif %}>Aktif</option><option value="inactive" {% if filters.status=='inactive' %}selected{% endif %}>Nonaktif</option></select></div>
+<div><label class="form-label small fw-bold" for="suSort">Urutkan</label><select class="form-select form-select-sm" id="suSort" name="sort"><option value="newest" {% if filters.sort=='newest' %}selected{% endif %}>Terbaru</option><option value="username" {% if filters.sort=='username' %}selected{% endif %}>Username A–Z</option></select></div>
+<button class="btn btn-primary btn-sm" type="submit"><i class="bi bi-funnel me-1"></i>Terapkan</button>
+</form></section>
+<section class="su-panel"><div class="table-responsive"><table class="table su-table"><thead><tr><th>Akun</th><th>Role</th><th>Pemilik</th><th>Status akses</th><th>Masa akses</th><th>Dibuat</th><th>Langganan</th><th>Aksi</th></tr></thead><tbody>
+{% for user in users %}<tr><td><strong>{{ user.nama_lengkap }}</strong><small class="d-block text-muted">{{ user.username }}</small></td><td><span class="su-role">{{ user.role|replace('_',' ') }}</span></td><td>{{ user.owner_name or '—' }}</td><td>{% if user.access_active %}<span class="su-status active">Aktif</span>{% else %}<span class="su-status inactive">Nonaktif / kedaluwarsa</span>{% endif %}{% if user.active_until %}<small class="d-block text-muted">Berakhir {{ user.active_until }}</small>{% endif %}</td><td>
+{% if user.role == 'admin' and user.due_on %}<small class="text-muted d-block">Masa akses mengikuti langganan.</small>{% if user.started_on %}<small class="d-block">Mulai {{ user.started_on }}</small>{% endif %}<small class="d-block">Jatuh tempo {{ user.due_on }}</small>{% elif user.role in ['admin','umkm'] %}<form id="accessForm{{ user.id }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="access"><input type="hidden" name="user_id" value="{{ user.id }}"></form><div class="su-access-fields"><input form="accessForm{{ user.id }}" type="datetime-local" name="active_from" class="form-control form-control-sm" step="1" value="{{ user.active_from|string|replace(' ', 'T') if user.active_from else '' }}" aria-label="Mulai aktif {{ user.username }}"><div class="input-group input-group-sm"><input form="accessForm{{ user.id }}" id="duration{{ user.id }}" type="number" min="1" max="36500" name="duration_days" class="form-control su-duration-input" value="{{ user.duration_days or '' }}" placeholder="Tanpa batas" aria-label="Durasi akses dalam hari"><span class="input-group-text">hari</span></div><div class="su-duration-presets">{% for days in [7,30,90,365] %}<button type="button" class="su-duration-preset {{ 'is-selected' if user.duration_days == days }}" data-duration-input="duration{{ user.id }}" data-duration-value="{{ days }}">{{ days }} hari</button>{% endfor %}<button type="button" class="su-duration-preset {{ 'is-selected' if not user.duration_days }}" data-duration-input="duration{{ user.id }}" data-duration-value="">Tanpa batas</button></div><div class="form-check"><input form="accessForm{{ user.id }}" class="form-check-input" type="checkbox" name="is_active" value="1" id="accessActive{{ user.id }}" {% if user.is_active %}checked{% endif %}><label class="form-check-label small" for="accessActive{{ user.id }}">Aktifkan</label></div></div>{% else %}<small class="text-muted">Diatur admin toko</small>{% endif %}
+</td><td>{{ user.created_at or '—' }}</td><td class="su-subscription-summary">{% if user.role == 'admin' and user.due_on %}<span class="su-status {{ 'inactive' if user.is_locked else 'active' }}">{{ user.payment_status_label }}</span>{% if user.is_due_soon and not user.is_locked %}<span class="su-status inactive mt-1">Segera jatuh tempo</span>{% endif %}{% if user.started_on %}<small>Mulai {{ user.started_on }}</small>{% endif %}<small>Jatuh tempo {{ user.due_on }}</small><small>{{ user.service_status_label }}{% if user.amount %} · {{ user.amount_display }}{% endif %}</small><small>{{ user.reminder_email or 'Email belum diatur' }}</small><small>{{ user.whatsapp_phone or 'WhatsApp belum diatur' }}</small>{% elif user.role == 'admin' %}<span class="su-status inactive">Belum diatur</span>{% else %}—{% endif %}</td><td><div class="su-actions">
+{% if user.role == 'admin' %}<button type="button" class="btn btn-sm btn-outline-primary su-icon-action" title="Atur langganan" aria-label="Atur langganan {{ user.username }}" data-bs-toggle="modal" data-bs-target="#subscriptionModal{{ user.id }}"><i class="bi bi-calendar-check" aria-hidden="true"></i></button>{% if user.whatsapp_link %}<a class="btn btn-sm btn-outline-success su-icon-action" title="Kirim Pengingat WhatsApp" aria-label="Kirim Pengingat WhatsApp ke {{ user.username }}" href="{{ user.whatsapp_link }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i></a>{% endif %}{% endif %}
+{% if user.role in ['admin','kasir'] %}<button type="button" class="btn btn-sm btn-outline-primary su-icon-action" title="Edit akun" aria-label="Edit akun {{ user.username }}" data-bs-toggle="modal" data-bs-target="#editUser{{ user.id }}"><i class="bi bi-pencil" aria-hidden="true"></i></button>{% endif %}
+<button type="button" class="btn btn-sm btn-outline-primary su-icon-action" title="Reset password" aria-label="Reset password akun {{ user.username }}" data-bs-toggle="modal" data-bs-target="#resetPasswordModal" data-user-id="{{ user.id }}" data-username="{{ user.username }}"><i class="bi bi-key" aria-hidden="true"></i></button>
+{% if user.role == 'kasir' or (user.role == 'admin' and user.due_on) %}<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="status"><input type="hidden" name="user_id" value="{{ user.id }}"><input type="hidden" name="is_active" value="{{ 0 if user.is_active else 1 }}"><button class="btn btn-sm btn-outline-secondary su-icon-action" type="submit" title="{{ 'Nonaktifkan' if user.is_active else 'Aktifkan' }} akun" aria-label="{{ 'Nonaktifkan' if user.is_active else 'Aktifkan' }} akun {{ user.username }}"><i class="bi {{ 'bi-toggle-on' if user.is_active else 'bi-toggle-off' }}" aria-hidden="true"></i></button></form>{% elif user.role in ['admin','umkm'] %}<button form="accessForm{{ user.id }}" type="submit" class="btn btn-sm btn-primary" title="Simpan masa akses"><i class="bi bi-check2 me-1"></i>Simpan</button>{% endif %}
+<form method="post" data-confirm-message="Hapus akun {{ user.username }} secara permanen? Riwayat transaksi terkait akun ini juga akan dihapus dan tidak dapat dipulihkan." data-confirm-title="Hapus akun permanen" data-confirm-button="Hapus permanen"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="delete"><input type="hidden" name="user_id" value="{{ user.id }}"><button class="btn btn-sm btn-outline-danger su-icon-action" type="submit" title="Hapus akun permanen" aria-label="Hapus akun {{ user.username }} secara permanen"><i class="bi bi-trash" aria-hidden="true"></i></button></form>
+</div></td></tr>
+{% if user.role in ['admin','kasir'] %}<tr class="su-modal-row"><td colspan="8"><div class="modal fade" id="editUser{{ user.id }}" tabindex="-1" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="update"><input type="hidden" name="user_id" value="{{ user.id }}"><div class="modal-header"><h2 class="modal-title fs-6">Ubah akun {{ user.username }}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><label class="form-label">Username</label><input class="form-control mb-3" name="username" maxlength="50" value="{{ user.username }}" required><label class="form-label">Nama lengkap</label><input class="form-control mb-3" name="nama_lengkap" maxlength="100" value="{{ user.nama_lengkap }}" required><label class="form-label">Role</label><select class="form-select" name="role"><option value="admin" {% if user.role=='admin' %}selected{% endif %}>Admin</option><option value="kasir" {% if user.role=='kasir' %}selected{% endif %}>Kasir</option></select></div><div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" type="submit">Simpan</button></div></form></div></div></div></td></tr>{% endif %}
+{% if user.role == 'admin' %}
+<tr class="su-modal-row">
+<td colspan="8">
+<div class="modal fade su-subscription-modal" id="subscriptionModal{{ user.id }}" tabindex="-1" aria-labelledby="subscriptionModalTitle{{ user.id }}" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title fs-6" id="subscriptionModalTitle{{ user.id }}">Langganan · {{ user.store_name }}</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tutup"></button></div>
+    <div class="modal-body">
+      <form method="post" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="subscription_update">
+        <input type="hidden" name="user_id" value="{{ user.id }}">
+        <input type="hidden" name="notification_key" value="{{ user.subscription_event_key }}">
+        <div class="col-12 col-md-6"><label class="form-label">Nomor WhatsApp</label><input class="form-control" name="whatsapp_phone" inputmode="tel" value="{{ user.whatsapp_phone or '' }}" placeholder="08xxxxxxxxxx"></div>
+        <div class="col-12 col-md-6"><label class="form-label">Email Penerima Notifikasi</label><input class="form-control" type="email" name="reminder_email" maxlength="254" value="{{ user.reminder_email or '' }}" placeholder="admin@toko.com" required></div>
+        <div class="col-12 col-md-6"><label class="form-label">Nama toko</label><input class="form-control" name="store_name" maxlength="200" value="{{ user.store_name }}" required></div>
+        <div class="col-12 col-md-6"><label class="form-label">Tanggal mulai berlangganan</label><input class="form-control" type="date" name="started_on" value="{{ user.started_on|string if user.started_on else '' }}" required></div>
+        <div class="col-12 col-md-6"><label class="form-label">Tanggal jatuh tempo</label><input class="form-control" type="date" name="due_on" value="{{ user.due_on|string if user.due_on else '' }}" required></div>
+        <div class="col-12 col-md-6"><label class="form-label">Nominal tagihan (Rp)</label><input class="form-control" type="number" min="1" step="1" name="amount" value="{{ user.amount or '' }}" required></div>
+        <div class="col-12 col-md-6"><label class="form-label">Periode berlangganan (hari)</label><input class="form-control" type="number" min="1" max="36500" name="period_days" value="{{ user.period_days or 30 }}" required></div>
+        <div class="col-12"><button class="btn btn-primary" type="submit"><i class="bi bi-save me-1"></i>Simpan data langganan</button></div>
+      </form>
+      <hr>
+      <h3 class="h6 fw-bold">Konfirmasi pembayaran dan perpanjang</h3>
+      <p class="small text-muted">Jika dibayar sebelum atau tepat saat jatuh tempo, masa baru ditambahkan dari jatuh tempo lama. Jika terlambat, masa baru dimulai dari tanggal konfirmasi.</p>
+      <form method="post" class="row g-3">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="action" value="subscription_confirm">
+        <input type="hidden" name="user_id" value="{{ user.id }}">
+        <div class="col-12 col-md-4"><label class="form-label">Durasi tambahan</label><select class="form-select mb-2" name="period_days">{% for days in [30,60,90] %}<option value="{{ days }}" {% if (user.period_days or 30)==days %}selected{% endif %}>{{ days }} hari</option>{% endfor %}</select><input class="form-control" type="number" min="1" max="36500" name="custom_period_days" placeholder="Atau isi durasi manual"></div>
+        <div class="col-12 col-md-8"><label class="form-label">Nomor bukti / referensi pembayaran</label><input class="form-control" name="payment_reference" maxlength="100" required placeholder="Contoh: nomor bukti transfer"><small class="text-muted">Referensi wajib unik agar pembayaran tidak terkonfirmasi dua kali.</small></div>
+        <div class="col-12"><button class="btn btn-success" type="submit"><i class="bi bi-check-circle me-1"></i>Konfirmasi pembayaran</button></div>
+      </form>
+      <hr>
+      <h3 class="h6 fw-bold">Riwayat perpanjangan</h3>
+      {% if user.renewals %}
+      <div class="table-responsive"><table class="table table-sm su-renewal-history"><thead><tr><th>Tanggal bayar</th><th>Durasi</th><th>Jatuh tempo lama</th><th>Jatuh tempo baru</th><th>Nominal</th><th>Referensi</th><th>Admin</th></tr></thead><tbody>{% for renewal in user.renewals %}<tr><td>{{ renewal.confirmed_on }}</td><td>{{ renewal.period_days }} hari</td><td>{{ renewal.old_due_on or '—' }}</td><td>{{ renewal.new_due_on }}</td><td>{{ renewal.amount_display }}</td><td>{{ renewal.payment_reference }}</td><td>{{ renewal.confirmed_by_name or 'Super Admin' }}</td></tr>{% endfor %}</tbody></table></div>
+      {% else %}<p class="small text-muted mb-0">Belum ada riwayat perpanjangan.</p>{% endif %}
+    </div>
+  </div></div>
+</div>
+</td>
+</tr>
+{% endif %}
+{% if user.role == 'admin' and user.due_on %}
+<tr class="su-modal-row"><td colspan="8">
+  <details class="p-3">
+    <summary class="fw-semibold">Riwayat notifikasi email · {{ user.store_name }}</summary>
+    <div class="pt-3">
+      {% if user.reminder_history %}
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+        <thead><tr><th>Tanggal jatuh tempo</th><th>Email tujuan</th><th>Waktu</th><th>Jenis notifikasi</th><th>Status</th><th>Percobaan</th><th>Aksi</th></tr></thead>
+        <tbody>
+        {% for reminder in user.reminder_history %}
+        <tr>
+          <td>{{ reminder.due_on }}</td><td>{{ reminder.recipient_email }}</td>
+          <td>{{ reminder.sent_at or reminder.created_at }}</td>
+          <td>{% if reminder.reminder_type == 'payment_h5' %}Pengingat pembayaran H-5{% elif reminder.reminder_type == 'payment_confirmed' %}Konfirmasi pembayaran{% else %}Data langganan{% endif %}</td>
+          <td>{% if reminder.status == 'sent' %}<span class="badge text-bg-success">Berhasil</span>{% elif reminder.status == 'failed' %}<span class="badge text-bg-danger" title="{{ reminder.last_error or '' }}">Gagal</span>{% else %}<span class="badge text-bg-warning">Sedang dikirim</span>{% endif %}</td>
+          <td>{{ reminder.attempt_count }}</td>
+          <td>
+            {% if reminder.retry_allowed %}
+            <form method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <input type="hidden" name="user_id" value="{{ user.id }}">
+              {% if reminder.log_source == 'notification' %}
+              <input type="hidden" name="action" value="subscription_email_retry">
+              <input type="hidden" name="notification_log_id" value="{{ reminder.id }}">
+              {% else %}
+              <input type="hidden" name="action" value="subscription_reminder_retry">
+              <input type="hidden" name="reminder_log_id" value="{{ reminder.id }}">
+              {% endif %}
+              <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Coba lagi</button>
+            </form>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="small text-muted mb-0">Belum ada riwayat notifikasi email.</p>{% endif %}
+    </div>
+  </details>
+</td></tr>
+{% endif %}
+{% else %}<tr><td colspan="8" class="su-empty">Tidak ada akun yang cocok.</td></tr>{% endfor %}
+</tbody></table></div><div class="su-pagination"><span class="small text-muted">Halaman {{ page }} dari {{ pages }}</span><div><a class="btn btn-sm btn-outline-secondary {{ 'disabled' if page<=1 }}" href="{{ url_for('main.system_users',search=filters.search,role=filters.role,status=filters.status,sort=filters.sort,page=page-1) }}">Sebelumnya</a> <a class="btn btn-sm btn-outline-secondary {{ 'disabled' if page>=pages }}" href="{{ url_for('main.system_users',search=filters.search,role=filters.role,status=filters.status,sort=filters.sort,page=page+1) }}">Berikutnya</a></div></div></section>
+<section class="su-panel su-create">
+  <h2><i class="bi bi-shop-window me-2 text-primary"></i>Tambah customer baru</h2>
+  <p class="small text-muted">Isi tiga data customer. Akun Admin dibuat otomatis, langsung aktif selama 30 hari, dan status langganan awal tercatat sudah terbayar.</p>
+  <div class="alert alert-danger d-none" id="createCustomerError" role="alert"></div>
+  <form method="post" id="createCustomerForm" action="{{ url_for('main.system_users') }}" class="row g-3">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="create_customer">
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="customerStoreName">Nama pengguna / nama toko</label>
+      <input class="form-control" id="customerStoreName" name="store_name" maxlength="100" required>
+    </div>
+    <div class="col-12 col-md-4">
+      <label class="form-label" for="customerEmail">Alamat email</label>
+      <input class="form-control" type="email" id="customerEmail" name="email" maxlength="100" autocomplete="email" required>
+    </div>
+    <div class="col-12 col-md-3">
+      <label class="form-label" for="customerPhone">Nomor telepon / WhatsApp</label>
+      <input class="form-control" type="tel" id="customerPhone" name="phone" maxlength="50" inputmode="tel" autocomplete="tel" placeholder="08xxxxxxxxxx" required>
+    </div>
+    <div class="col-12 col-md-1 d-flex align-items-end">
+      <button class="btn btn-primary w-100" type="submit" aria-label="Simpan customer"><i class="bi bi-plus-lg"></i></button>
+    </div>
+  </form>
+</section>
+<section class="su-panel su-create">
+  <h2><i class="bi bi-person-plus me-2 text-primary"></i>Tambah akun pengguna lainnya</h2>
+  <p class="small text-muted">Untuk customer baru, gunakan formulir di atas agar data langganan awal dibuat otomatis. Username dan password pada formulir ini tetap opsional.</p>
+  <div class="alert alert-danger d-none" id="createAccountError" role="alert"></div>
+  <form method="post" id="createAccountForm" action="{{ url_for('main.system_users') }}" class="row g-3"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="create"><div class="col-12 col-md-3"><label class="form-label">Username <span class="text-muted">(opsional)</span></label><input class="form-control" name="username" maxlength="50" placeholder="Dibuat otomatis bila kosong"></div><div class="col-12 col-md-3"><label class="form-label">Nama lengkap</label><input class="form-control" name="nama_lengkap" maxlength="100" required></div><div class="col-12 col-md-3"><label class="form-label">Password awal <span class="text-muted">(opsional)</span></label><input class="form-control" type="password" name="password" minlength="10" maxlength="255" autocomplete="new-password" data-password-strength placeholder="Dibuat otomatis bila kosong"></div><div class="col-12 col-md-2"><label class="form-label">Role</label><select class="form-select" name="role" id="newAccountRole"><option value="admin">Admin</option><option value="kasir">Kasir</option><option value="umkm">UMKM</option></select></div><div class="col-12 col-md-1 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit" aria-label="Tambah akun"><i class="bi bi-plus-lg"></i></button></div><div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" name="activate" id="activateNewAccount" value="1" checked><label class="form-check-label small" for="activateNewAccount">Aktifkan akun setelah dibuat agar pengguna bisa langsung masuk</label></div></div><div class="col-12 d-none" id="storeOwnerField"><label class="form-label small">Pemilik toko (untuk akun kasir)</label><select class="form-select" name="owner_id"><option value="">Pilih admin toko untuk akun kasir</option>{% for admin in admins %}<option value="{{ admin.id }}">{{ admin.nama_lengkap }}</option>{% endfor %}</select></div><div class="col-12 d-none" id="businessNameField"><label class="form-label small" for="newBusinessName">Nama usaha UMKM</label><input class="form-control" id="newBusinessName" name="nama_usaha" maxlength="200" placeholder="Nama usaha"></div></form>
+</section>
+</main>
+<div class="modal fade" id="resetPasswordModal" tabindex="-1" aria-labelledby="resetPasswordModalTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><input type="hidden" name="action" value="reset_password"><input type="hidden" name="user_id" id="resetPasswordUserId"><div class="modal-header"><h2 class="modal-title fs-6" id="resetPasswordModalTitle"><i class="bi bi-key me-2 text-primary" aria-hidden="true"></i>Reset password akun</h2><button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><p class="small text-muted">Buat password baru untuk akun <strong id="resetPasswordUsername"></strong>.</p><label class="form-label" for="resetPasswordInput">Password baru</label><input class="form-control" id="resetPasswordInput" type="password" name="password" minlength="10" maxlength="255" autocomplete="new-password" data-password-strength placeholder="Minimal 10 karakter" required></div><div class="modal-footer"><button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Batal</button><button class="btn btn-primary" type="submit">Simpan password</button></div></form></div></div></div>
+<div class="modal fade" id="newAccountCredentials" tabindex="-1" aria-labelledby="newAccountCredentialsTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="newAccountCredentialsTitle"><i class="bi bi-check-circle-fill text-success me-2"></i>Akun berhasil dibuat</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Tutup"></button></div><div class="modal-body"><p class="small text-muted">Salin pesan ini dan tempelkan langsung ke WhatsApp pengguna. Password hanya ditampilkan pada langkah ini.</p><div class="alert alert-warning py-2 small d-none" id="credentialInactiveNotice">Akun belum aktif. Pengguna belum bisa masuk sampai status akun diaktifkan.</div><div class="mb-2"><small class="text-muted d-block">Nama</small><strong id="credentialName"></strong></div><div class="mb-2"><small class="text-muted d-block">Role</small><strong id="credentialRole"></strong></div><div class="mb-2 d-none" id="credentialBusinessBlock"><small class="text-muted d-block">Nama usaha</small><strong id="credentialBusiness"></strong></div><div class="mb-2"><label class="form-label small" for="credentialLoginUrl">Link login</label><input id="credentialLoginUrl" class="form-control" readonly></div><div class="mb-2"><label class="form-label small" for="credentialUsername">Username</label><input id="credentialUsername" class="form-control" readonly></div><div><label class="form-label small" for="credentialPassword">Password</label><input id="credentialPassword" class="form-control" readonly></div></div><div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Tutup</button><button type="button" class="btn btn-success" id="copyAccountCredentials"><i class="bi bi-whatsapp me-1"></i>Salin pesan WhatsApp</button></div></div></div></div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('click', event => {
+    const preset = event.target.closest('.su-duration-preset');
+    if (!preset) return;
+    const input = document.getElementById(preset.dataset.durationInput);
+    if (!input) return;
+    input.value = preset.dataset.durationValue;
+    preset.parentElement.querySelectorAll('.su-duration-preset').forEach(button => {
+      button.classList.toggle('is-selected', button === preset);
+    });
+  });
+
+  const resetPasswordModal = document.getElementById('resetPasswordModal');
+  resetPasswordModal.addEventListener('show.bs.modal', event => {
+    const trigger = event.relatedTarget;
+    if (!trigger) return;
+    document.getElementById('resetPasswordUserId').value = trigger.dataset.userId;
+    document.getElementById('resetPasswordUsername').textContent = trigger.dataset.username;
+    document.getElementById('resetPasswordInput').value = '';
+  });
+  resetPasswordModal.addEventListener('shown.bs.modal', () => {
+    document.getElementById('resetPasswordInput').focus();
+  });
+
+  const role = document.getElementById('newAccountRole');
+  const businessField = document.getElementById('businessNameField');
+  const businessName = document.getElementById('newBusinessName');
+  const ownerField = document.getElementById('storeOwnerField');
+  if (!role || !businessField || !ownerField) return;
+  const updateAccountFields = () => {
+    const isUmkm = role.value === 'umkm';
+    businessField.classList.toggle('d-none', !isUmkm);
+    ownerField.classList.toggle('d-none', isUmkm || role.value !== 'kasir');
+    businessName.required = isUmkm;
+  };
+  role.addEventListener('change', updateAccountFields);
+  updateAccountFields();
+
+  const form = document.getElementById('createAccountForm');
+  const errorBox = document.getElementById('createAccountError');
+  const modalElement = document.getElementById('newAccountCredentials');
+  const credentialModal = new bootstrap.Modal(modalElement);
+  const showCredentials = account => {
+    document.getElementById('credentialName').textContent = account.nama_lengkap;
+    document.getElementById('credentialRole').textContent = account.role.toUpperCase();
+    document.getElementById('credentialUsername').value = account.username;
+    document.getElementById('credentialPassword').value = account.password;
+    document.getElementById('credentialLoginUrl').value = account.login_url || window.location.origin;
+    const businessBlock = document.getElementById('credentialBusinessBlock');
+    businessBlock.classList.toggle('d-none', !account.nama_usaha);
+    document.getElementById('credentialBusiness').textContent = account.nama_usaha || '';
+    document.getElementById('credentialInactiveNotice').classList.toggle('d-none', account.active || account.role === 'kasir');
+    credentialModal.show();
+  };
+
+  const bindAccountCreationForm = (accountForm, accountErrorBox) => {
+    const endpoint = accountForm.getAttribute('action') || window.location.href;
+    accountForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      accountErrorBox.classList.add('d-none');
+      const submitButton = accountForm.querySelector('[type="submit"]');
+      submitButton.disabled = true;
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          body: new FormData(accountForm),
+          headers: { 'X-Requested-With': 'XMLHttpRequest' },
+          credentials: 'same-origin'
+        });
+        const responseText = await response.text();
+        let result;
+        try {
+          result = JSON.parse(responseText);
+        } catch {
+          const responseUrl = new URL(response.url || endpoint, window.location.href);
+          const isUsersPage = responseUrl.origin === window.location.origin
+            && responseUrl.pathname.replace(/\/$/, '') === new URL(endpoint, window.location.href).pathname.replace(/\/$/, '')
+            && responseText.includes('id="createAccountForm"');
+          const hasOneTimeCredentials = /const initialCredentials\s*=\s*\{/.test(responseText);
+          if (isUsersPage && response.ok && (!response.redirected || hasOneTimeCredentials)) {
+            if (typeof window.sicatatinRenderPageHtml === 'function') {
+              window.sicatatinRenderPageHtml(responseText, responseUrl.href, false);
+            } else {
+              window.location.replace(responseUrl.href);
+            }
+            return;
+          }
+          if (isUsersPage && response.redirected) {
+            throw new Error('Server mengalihkan permintaan tanpa detail akun. Muat ulang daftar pengguna dan pastikan akun belum dibuat sebelum mencoba lagi.');
+          }
+          if (response.redirected) {
+            throw new Error('Sesi admin sudah berakhir atau akun tidak memiliki akses. Masuk kembali lalu coba lagi.');
+          }
+          throw new Error(`Server tidak mengirim hasil tambah akun (HTTP ${response.status}). Muat ulang halaman, periksa daftar akun, lalu coba lagi. Jika tetap gagal, periksa log server.`);
+        }
+        if (!response.ok || !result.success) throw new Error(result.message || 'Akun gagal dibuat.');
+        accountForm.reset();
+        if (accountForm === form) updateAccountFields();
+        showCredentials(result.account);
+      } catch (error) {
+        accountErrorBox.textContent = error.message || 'Akun gagal dibuat. Periksa koneksi lalu coba lagi.';
+        accountErrorBox.classList.remove('d-none');
+      } finally {
+        if (submitButton.isConnected) submitButton.disabled = false;
+      }
+    });
+  };
+  bindAccountCreationForm(form, errorBox);
+  bindAccountCreationForm(
+    document.getElementById('createCustomerForm'),
+    document.getElementById('createCustomerError')
+  );
+
+  document.getElementById('copyAccountCredentials').addEventListener('click', async () => {
+    const account = {
+      name: document.getElementById('credentialName').textContent,
+      role: document.getElementById('credentialRole').textContent,
+      business: document.getElementById('credentialBusiness').textContent,
+      loginUrl: document.getElementById('credentialLoginUrl').value,
+      username: document.getElementById('credentialUsername').value,
+      password: document.getElementById('credentialPassword').value
+    };
+    const details = [
+      `Halo ${account.name},`,
+      '',
+      'Berikut akses akun SICATAT.IN Anda:',
+      ...(account.business ? [`Nama usaha: ${account.business}`] : []),
+      `Username: ${account.username}`,
+      `Password: ${account.password}`,
+      `Link login: ${account.loginUrl}`,
+      '',
+      'Silakan simpan informasi ini untuk login.'
+    ];
+    const text = details.join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      window.showAppToast('Informasi akun berhasil disalin.');
+    } catch {
+      window.prompt('Salin informasi akun berikut:', text);
+    }
+  });
+
+  modalElement.addEventListener('hidden.bs.modal', () => {
+    window.location.replace(`${window.location.pathname}${window.location.search}`);
+  });
+  const initialCredentials = {{ one_time_credentials|default(none)|tojson }};
+  if (initialCredentials) showCredentials(initialCredentials);
+});
+</script>
+{% endblock %}
+
+
+

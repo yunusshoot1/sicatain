@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block title %}Riwayat Mutasi Stok - SICATAT.IN{% endblock %}
+
+{% block content %}
+<style>
+    .stock-mutation-page { --mutation-radius: 20px; }
+    .stock-mutation-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--mutation-radius); box-shadow: var(--shadow); overflow: hidden; }
+    .stock-mutation-panel-head { align-items: center; background: linear-gradient(135deg, #fff 0%, #fbfcff 100%); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; padding: 1.05rem 1.3rem; }
+    .stock-mutation-panel-title { align-items: center; display: flex; gap: 0.75rem; }
+    .stock-mutation-panel-icon { align-items: center; background: var(--brand-soft); border-radius: 12px; color: var(--brand-ink); display: inline-flex; flex: 0 0 40px; font-size: 0.98rem; height: 40px; justify-content: center; width: 40px; }
+    .stock-mutation-panel-title h2 { color: var(--ink); font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+    .stock-mutation-panel-title p { color: var(--muted); font-size: 0.67rem; margin: 0.1rem 0 0; }
+    .stock-mutation-form { padding: 1.3rem; }
+    .stock-mutation-table { font-size: 0.76rem; margin: 0; }
+    .stock-mutation-table thead th { background: #f8fafc; color: #64748b; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; padding: 0.75rem 0.9rem; text-transform: uppercase; white-space: nowrap; }
+    .stock-mutation-table tbody td { border-color: #f1f5f9; padding: 0.78rem 0.9rem; vertical-align: middle; }
+    .stock-mutation-table tbody tr:hover { background: #fafbff; }
+    .stock-mutation-count { background: var(--brand-soft); border: 1px solid var(--brand-border); border-radius: 999px; color: var(--brand-ink); font-size: 0.65rem; font-weight: 800; padding: 0.3rem 0.65rem; white-space: nowrap; }
+    .stock-mutation-empty { color: var(--muted); padding: 2.75rem 1rem !important; text-align: center; }
+    @media (max-width: 767.98px) {
+        .stock-mutation-panel-head { padding: 0.95rem 1rem; }
+        .stock-mutation-form { padding: 1.05rem; }
+    }
+</style>
+
+<main class="stock-mutation-page">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-arrow-left-right" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Manajemen persediaan</span>
+                <h1>Riwayat Mutasi Stok</h1>
+                <p>Catat penyesuaian stok dan telusuri semua perubahan persediaan.</p>
+            </div>
+        </div>
+        <div class="page-heading-actions">
+            <span class="chip"><i class="bi bi-clock-history" aria-hidden="true"></i>{{ mutations|length }} catatan</span>
+        </div>
+    </div>
+
+    <section class="stock-mutation-panel mb-4" aria-labelledby="stockAdjustmentTitle">
+        <div class="stock-mutation-panel-head">
+            <div class="stock-mutation-panel-title">
+                <span class="stock-mutation-panel-icon"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="stockAdjustmentTitle">Catat Penyesuaian Stok</h2>
+                    <p>Tambahkan atau kurangi stok beserta catatan penyesuaian.</p>
+                </div>
+            </div>
+        </div>
+        <div class="stock-mutation-form">
+            <form method="post" class="row g-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <div class="col-12 col-md-5">
+                    <label class="form-label" for="stockMutationProduct">Produk</label>
+                    <select class="form-select" id="stockMutationProduct" name="barang_id" required>
+                        <option value="" selected disabled>Pilih produk</option>
+                        {% for barang in barang_list %}
+                        <option value="{{ barang.id }}">{{ barang.nama_barang }} (stok {{ barang.stok }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="stockMutationDirection">Jenis Mutasi</label>
+                    <select class="form-select" id="stockMutationDirection" name="direction" required>
+                        <option value="in">Stok Masuk</option>
+                        <option value="out">Stok Keluar</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label" for="stockMutationQuantity">Jumlah</label>
+                    <input class="form-control" id="stockMutationQuantity" name="quantity" type="number" min="1" step="1" required>
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="stockMutationReason">Catatan</label>
+                    <input class="form-control" id="stockMutationReason" name="reason" type="text" maxlength="255" placeholder="Contoh: stok opname atau barang rusak" required>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3">
+                    <button class="btn btn-primary" type="submit" {% if not barang_list %}disabled{% endif %}>
+                        <i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Mutasi
+                    </button>
+                    <span class="small text-muted">Penyesuaian stok dicatat bersama nama pengguna dan catatan.</span>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="stock-mutation-panel" aria-labelledby="stockMutationHistoryTitle">
+        <div class="stock-mutation-panel-head">
+            <div class="stock-mutation-panel-title">
+                <span class="stock-mutation-panel-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="stockMutationHistoryTitle">Riwayat Perubahan</h2>
+                    <p>Menampilkan maksimal 200 mutasi terbaru.</p>
+                </div>
+            </div>
+            <span class="stock-mutation-count">{{ mutations|length }} catatan</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover stock-mutation-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Tanggal</th>
+                        <th scope="col">Produk</th>
+                        <th scope="col">Jenis Mutasi</th>
+                        <th scope="col" class="text-end">Stok Masuk</th>
+                        <th scope="col" class="text-end">Stok Keluar</th>
+                        <th scope="col" class="text-end">Sebelum</th>
+                        <th scope="col" class="text-end">Sesudah</th>
+                        <th scope="col">Catatan</th>
+                        <th scope="col">Dilakukan Oleh</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for mutation in mutations %}
+                    <tr>
+                        <td class="text-nowrap">{{ mutation.created_at.strftime('%d-%m-%Y %H:%M') }}</td>
+                        <td>
+                            <strong>{{ mutation.nama_barang }}</strong>
+                            {% if mutation.kode_barang %}<small class="d-block text-muted">{{ mutation.kode_barang }}</small>{% endif %}
+                        </td>
+                        <td>{{ mutation_labels.get(mutation.mutation_type, mutation.mutation_type) }}</td>
+                        <td class="text-end">{{ mutation.quantity_in }}</td>
+                        <td class="text-end">{{ mutation.quantity_out }}</td>
+                        <td class="text-end">{{ mutation.stock_before }}</td>
+                        <td class="text-end fw-semibold">{{ mutation.stock_after }}</td>
+                        <td>
+                            {{ mutation.reason }}
+                            {% if mutation.reference_code %}<small class="d-block text-muted">{{ mutation.reference_code }}</small>{% endif %}
+                        </td>
+                        <td>
+                            {{ mutation.user_name }}
+                            {% if mutation.user_role and mutation.user_role != 'system' %}
+                            <small class="d-block text-muted">{{ mutation.user_role|capitalize }}</small>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="stock-mutation-empty">Belum ada riwayat mutasi stok.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

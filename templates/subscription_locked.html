@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <title>Masa Berlangganan Telah Berakhir - SICATAT.IN</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root{color-scheme:light;font-family:Inter,"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+        *{box-sizing:border-box}
+        body{align-items:center;background:radial-gradient(ellipse at 12% 8%,#dbeafe 0,transparent 35%),radial-gradient(ellipse at 88% 90%,#ede9fe 0,transparent 36%),#f5f7fb;color:#172033;display:flex;height:100vh;height:100svh;justify-content:center;margin:0;min-height:0;overflow:hidden;padding:12px clamp(12px,3vw,34px)}
+        .subscription-shell{display:flex;flex-direction:column;height:100%;margin:auto;max-width:1100px;width:100%}
+        .subscription-card{background:#fff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 24px 70px #0f172a14;display:grid;flex:1;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);margin:auto;max-height:700px;max-width:1040px;min-height:0;overflow:hidden;width:100%}
+        .subscription-hero{background:linear-gradient(145deg,#172554 0%,#312e81 54%,#4338ca 100%);color:#fff;display:flex;flex-direction:column;justify-content:center;min-height:0;overflow:hidden;padding:clamp(1.25rem,3vw,2.4rem);position:relative}
+        .subscription-hero:before,.subscription-hero:after{border:1px solid #ffffff20;border-radius:50%;content:"";height:290px;position:absolute;right:-145px;top:-105px;width:290px}
+        .subscription-hero:after{height:390px;right:-190px;top:-155px;width:390px}
+        .hero-content{position:relative;z-index:1}
+        .brand-logo{display:block;filter:brightness(0) invert(1);height:54px;left:20px;margin:0;object-fit:contain;object-position:left center;position:absolute;top:14px;width:210px;z-index:2}
+        .brand-logo-spacer{height:54px;margin-bottom:1.3rem}
+        .lock-icon{align-items:center;background:#ffffff16;border:1px solid #ffffff30;border-radius:15px;color:#fde68a;display:flex;font-size:1.4rem;height:50px;justify-content:center;margin-bottom:1.15rem;width:50px}
+        .hero-kicker{color:#c7d2fe;font-size:.63rem;font-weight:800;letter-spacing:.15em}
+        .subscription-hero h1{font-size:clamp(1.5rem,2.5vw,2.15rem);font-weight:800;letter-spacing:-.05em;line-height:1.08;margin:.6rem 0 .75rem;max-width:360px}
+        .subscription-hero p{color:#dbeafe;font-size:.81rem;line-height:1.55;margin:0;max-width:360px}
+        .store-pill{align-items:center;background:#ffffff12;border:1px solid #ffffff25;border-radius:11px;display:inline-flex;font-size:.76rem;font-weight:700;gap:.5rem;margin-top:1rem;max-width:100%;padding:.6rem .75rem}
+        .store-pill span{overflow-wrap:anywhere}
+        .hero-safe-note{align-items:center;color:#c7d2fe;display:flex;font-size:.69rem;gap:.45rem;margin-top:1.2rem}
+        .subscription-content{display:flex;flex-direction:column;justify-content:center;min-height:0;overflow-y:auto;padding:clamp(1rem,2.5vw,2rem)}
+        .content-kicker{color:#64748b;font-size:.62rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+        .invoice-total{background:linear-gradient(135deg,#f8fafc,#f5f3ff);border:1px solid #e8eaf3;border-radius:15px;margin:.65rem 0 .75rem;padding:.8rem 1rem}
+        .invoice-total span{color:#64748b;display:block;font-size:.7rem}
+        .invoice-total strong{color:#312e81;display:block;font-size:clamp(1.45rem,2.5vw,1.85rem);font-weight:800;letter-spacing:-.04em;margin-top:.15rem}
+        .invoice-total small{color:#94a3b8;font-size:.66rem}
+        .detail-grid{display:grid;gap:.5rem;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:.75rem}
+        .detail-item{background:#fff;border:1px solid #e8edf4;border-radius:11px;min-width:0;padding:.6rem .7rem}
+        .detail-item span{color:#64748b;display:block;font-size:.64rem;margin-bottom:.2rem}
+        .detail-item strong{color:#1e293b;display:block;font-size:.75rem;overflow-wrap:anywhere}
+        .status-pill{align-items:center;background:#fff7ed;border:1px solid #fed7aa;border-radius:99px;color:#c2410c;display:inline-flex;font-size:.65rem;gap:.35rem;padding:.24rem .5rem}
+        .payment-box{background:#f8fafc;border:1px solid #e8edf4;border-radius:13px;margin-bottom:.65rem;padding:.7rem .8rem}
+        .payment-box h2{color:#1e293b;font-size:.78rem;font-weight:800;margin:0 0 .3rem}
+        .payment-instructions{color:#64748b;font-size:.7rem;line-height:1.45;white-space:pre-line}
+        .message-preview{border-left:3px solid #a5b4fc;color:#64748b;font-size:.67rem;line-height:1.4;margin:.4rem 0 .55rem;padding:.1rem 0 .1rem .6rem}
+        .whatsapp-button{align-items:center;background:#16a34a;border:0;border-radius:11px;box-shadow:0 7px 18px #16a34a2b;color:#fff;display:flex;font-size:.78rem;font-weight:800;gap:.55rem;justify-content:center;padding:.7rem .85rem;text-align:center;text-decoration:none;transition:background .18s ease,transform .18s ease;width:100%}
+        .whatsapp-button:hover{background:#15803d;color:#fff;transform:translateY(-1px)}
+        .whatsapp-button i{font-size:1rem}
+        .whatsapp-hint{color:#94a3b8;display:block;font-size:.61rem;line-height:1.35;margin:.35rem 0 .55rem;text-align:center}
+        .content-footer{align-items:center;border-top:1px solid #eef2f7;display:flex;gap:.75rem;justify-content:space-between;padding-top:.65rem}
+        .content-footer p{color:#94a3b8;font-size:.63rem;line-height:1.4;margin:0;max-width:280px}
+        .logout-link{align-items:center;border:1px solid #e2e8f0;border-radius:9px;color:#475569;display:inline-flex;font-size:.67rem;font-weight:700;gap:.35rem;padding:.45rem .65rem;text-decoration:none;white-space:nowrap}
+        .logout-link:hover{background:#f8fafc;color:#1e293b}
+        @media(max-height:700px) and (min-width:761px){body{padding:8px 18px}.brand-logo{height:44px;width:198px}.brand-logo-spacer{height:44px;margin-bottom:.7rem}.subscription-content{padding:12px 20px}.subscription-hero{padding:20px}.lock-icon{height:42px;margin-bottom:.7rem;width:42px}.hero-safe-note{margin-top:.7rem}.invoice-total{margin:.45rem 0 .55rem;padding:.55rem .8rem}.detail-grid{margin-bottom:.5rem}.payment-box{margin-bottom:.4rem;padding:.55rem .7rem}.message-preview{margin:.25rem 0 .35rem}.whatsapp-hint{margin:.25rem 0 .35rem}.content-footer{padding-top:.45rem}}
+        @media(max-width:760px){body{height:auto;min-height:100vh;min-height:100svh;overflow:auto;padding:12px}.subscription-shell{height:auto;min-height:0}.subscription-card{flex:none;grid-template-columns:1fr;height:auto;max-height:none;min-height:0}.subscription-hero{min-height:0;padding:1.35rem 1.5rem}.brand-logo{left:24px}.brand-logo-spacer{height:54px;margin-bottom:.8rem}.lock-icon{height:42px;margin-bottom:.65rem;width:42px}.subscription-hero h1{font-size:1.55rem;margin:.45rem 0}.subscription-hero p{font-size:.77rem}.store-pill{margin-top:.65rem;padding:.45rem .65rem}.hero-safe-note{margin-top:.65rem}.subscription-content{overflow:visible;padding:1.1rem 1.25rem}}
+        @media(max-width:420px){body{padding:8px}.subscription-card{border-radius:18px}.subscription-hero{padding:1.1rem 1.2rem}.subscription-content{padding:.9rem}.detail-grid{grid-template-columns:1fr 1fr}.content-footer{align-items:flex-start;flex-direction:row}.logout-link{justify-content:center}}
+        @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+    </style>
+</head>
+<body>
+    <main class="subscription-shell">
+        <section class="subscription-card" aria-labelledby="subscriptionTitle">
+            <div class="subscription-hero">
+                <img class="brand-logo" src="{{ url_for('static', filename='uploads/logo_sicatatin.png') }}" alt="SICATAT.IN">
+                <div class="hero-content">
+                    <div class="brand-logo-spacer" aria-hidden="true"></div>
+                    <div class="lock-icon" aria-hidden="true"><i class="bi bi-shield-lock-fill"></i></div>
+                    <span class="hero-kicker">INFORMASI LANGGANAN</span>
+                    <h1 id="subscriptionTitle">Masa Berlangganan Telah Berakhir</h1>
+                    <p>
+                        Pembayaran perlu dikonfirmasi agar layanan kasir dapat digunakan kembali.
+                        Tenang, seluruh data toko Anda tetap aman tersimpan.
+                    </p>
+                    <div class="store-pill"><i class="bi bi-shop" aria-hidden="true"></i><span>{{ subscription.store_name }}</span></div>
+                    <div class="hero-safe-note"><i class="bi bi-shield-check" aria-hidden="true"></i>Data transaksi dan produk tidak dihapus</div>
+                </div>
+            </div>
+            <div class="subscription-content">
+                <span class="content-kicker">Ringkasan tagihan</span>
+                <div class="invoice-total">
+                    <span>Total tagihan</span>
+                    <strong>{{ amount_text }}</strong>
+                    <small>Tagihan berlangganan website kasir</small>
+                </div>
+                <div class="detail-grid" aria-label="Rincian tagihan">
+                    <div class="detail-item"><span>Nama pelanggan</span><strong>{{ subscription.customer_name }}</strong></div>
+                    <div class="detail-item"><span>Nama toko</span><strong>{{ subscription.store_name }}</strong></div>
+                    <div class="detail-item"><span>Jatuh tempo</span><strong>{{ due_on_text }}</strong></div>
+                    <div class="detail-item"><span>Status pembayaran</span><strong><span class="status-pill"><i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>{{ state.payment_status_label }}</span></strong></div>
+                </div>
+                <section class="payment-box" aria-labelledby="paymentInstructionsTitle">
+                    <h2 id="paymentInstructionsTitle"><i class="bi bi-credit-card-2-front me-1" aria-hidden="true"></i>Informasi pembayaran</h2>
+                    <div class="payment-instructions">{{ payment_instructions }}</div>
+                </section>
+                <div class="message-preview">
+                    Pesan WhatsApp sudah disiapkan: “Saya akan melakukan pembayaran tagihan berlangganan…”
+                </div>
+                <a class="whatsapp-button" href="{{ whatsapp_payment_link }}" target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                    <span>Hubungi Pemilik Website via WhatsApp</span>
+                </a>
+                <small class="whatsapp-hint">WhatsApp akan terbuka dengan pesan siap kirim. Periksa pesan lalu tekan Kirim.</small>
+                <footer class="content-footer">
+                    <p>Setelah pembayaran dikonfirmasi oleh admin, akses toko akan aktif kembali.</p>
+                    <a class="logout-link" href="{{ url_for('main.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Keluar</a>
+                </footer>
+            </div>
+        </section>
+    </main>
+</body>
+</html>

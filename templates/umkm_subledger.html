@@ -1,0 +1,150 @@
+{% extends "umkm_base.html" %}
+{% block title %}{{ title }} - Pembukuan UMKM - SICATAT.IN{% endblock %}
+{% block content %}
+<header class="umkm-heading">
+    <div>
+        <h1>{{ title }}</h1>
+        <p>Catat tagihan dan pembayaran, serta pantau saldo setiap {{ 'pelanggan' if is_receivable else 'pemasok' }}.</p>
+    </div>
+</header>
+
+<section class="umkm-card mb-4">
+    <div class="umkm-card-head"><h2>Catat {{ 'Piutang' if is_receivable else 'Hutang' }} atau Pembayaran</h2></div>
+    <div class="umkm-card-body">
+        <form method="post" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label" for="transaction-type">Jenis transaksi</label>
+                <select class="form-select" id="transaction-type" name="transaction_type" required>
+                    <option value="invoice" {% if request.form.get('transaction_type', 'invoice') == 'invoice' %}selected{% endif %}>{{ 'Tambah tagihan piutang' if is_receivable else 'Tambah tagihan hutang' }}</option>
+                    <option value="payment" {% if request.form.get('transaction_type') == 'payment' %}selected{% endif %}>Catat pembayaran</option>
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label" for="party-name">{{ 'Nama pelanggan / klien' if is_receivable else 'Nama pemasok / pihak lain' }}</label>
+                <input class="form-control" id="party-name" name="party_name" maxlength="150" list="knownParties" value="{{ request.form.get('party_name', '') }}" required>
+                <datalist id="knownParties">{% for party in parties %}<option value="{{ party.name }}">{% endfor %}</datalist>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="entry-date">Tanggal</label>
+                <input class="form-control" id="entry-date" name="entry_date" type="date" value="{{ request.form.get('entry_date', today) }}" required>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="entry-reference">No. referensi</label>
+                <input class="form-control" id="entry-reference" name="reference" maxlength="50" value="{{ request.form.get('reference', '') }}" placeholder="Opsional">
+            </div>
+            <div class="col-12 col-lg-6">
+                <label class="form-label" for="entry-description">Keterangan</label>
+                <input class="form-control" id="entry-description" name="description" maxlength="255" value="{{ request.form.get('description', '') }}" required>
+            </div>
+            <div class="col-sm-6 col-lg-3">
+                <label class="form-label" for="entry-amount">Nominal (Rp)</label>
+                <input class="form-control" id="entry-amount" name="amount" type="number" min="0.01" step="0.01" value="{{ request.form.get('amount', '') }}" required>
+            </div>
+            <div class="col-12 col-lg-5" data-account-group="invoice">
+                <label class="form-label" for="invoice-account">{{ 'Akun pendapatan' if is_receivable else 'Akun yang dibeli / dibebankan' }}</label>
+                <select class="form-select" id="invoice-account" name="account_id">
+                    <option value="">Pilih akun</option>
+                    {% for account in invoice_accounts %}
+                    <option value="{{ account.id }}" {% if request.form.get('account_id')|string == account.id|string and request.form.get('transaction_type', 'invoice') == 'invoice' %}selected{% endif %}>{{ account.account_code }} - {{ account.account_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-lg-5 d-none" data-account-group="payment">
+                <label class="form-label" for="payment-account">Dibayar melalui</label>
+                <select class="form-select" id="payment-account" name="account_id" disabled>
+                    <option value="">Pilih akun Kas atau Bank</option>
+                    {% for account in cash_accounts %}
+                    <option value="{{ account.id }}" {% if request.form.get('account_id')|string == account.id|string and request.form.get('transaction_type') == 'payment' %}selected{% endif %}>{{ account.account_code }} - {{ account.account_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12 col-lg-4 d-none" data-cash-flow-group>
+                <label class="form-label" for="cash-flow-category">Kategori arus kas pembayaran</label>
+                <select class="form-select" id="cash-flow-category" name="cash_flow_category" disabled>
+                    <option value="operasional" {% if request.form.get('cash_flow_category', 'operasional') == 'operasional' %}selected{% endif %}>Operasional</option>
+                    <option value="investasi" {% if request.form.get('cash_flow_category') == 'investasi' %}selected{% endif %}>Investasi</option>
+                    <option value="pendanaan" {% if request.form.get('cash_flow_category') == 'pendanaan' %}selected{% endif %}>Pendanaan</option>
+                </select>
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Transaksi</button>
+            </div>
+        </form>
+        <div class="form-text mt-3">Pencatatan otomatis membuat jurnal umum berpasangan. Pembayaran tidak dapat melebihi saldo {{ 'piutang pelanggan' if is_receivable else 'hutang pemasok' }}.</div>
+    </div>
+</section>
+
+<div class="umkm-print-target" id="umkmSubledgerPrint">
+<section class="umkm-card mb-4">
+    <div class="umkm-card-head">
+        <div><h2>Saldo per {{ 'Pelanggan' if is_receivable else 'Pemasok' }}</h2><span class="small text-muted">Total mengikuti akun {{ 'Piutang Usaha' if is_receivable else 'Utang Dagang' }} di neraca.</span></div>
+        <button class="btn btn-sm btn-outline-secondary umkm-print-button" type="button" data-print-target="umkmSubledgerPrint"><i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak {{ title }}</button>
+    </div>
+    <div class="table-responsive">
+        <table class="table umkm-table">
+            <thead><tr><th>{{ 'Pelanggan / Klien' if is_receivable else 'Pemasok / Pihak lain' }}</th><th class="text-end">Saldo {{ title }}</th></tr></thead>
+            <tbody>
+                {% for party in parties %}
+                <tr><td>{{ party.name }}</td><td class="text-end fw-bold">Rp {{ party.balance|id_number }}</td></tr>
+                {% else %}
+                <tr><td class="umkm-empty" colspan="2">Belum ada {{ 'piutang pelanggan' if is_receivable else 'hutang pemasok' }}.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr class="fw-bold"><td>Total {{ title }}</td><td class="text-end">Rp {{ total_balance|id_number }}</td></tr></tfoot>
+        </table>
+    </div>
+</section>
+
+<section class="umkm-card">
+    <div class="umkm-card-head">
+        <div><h2>Riwayat {{ title }}</h2><span class="small text-muted">Menampilkan transaksi terbaru per pihak.</span></div>
+    </div>
+    <div class="table-responsive">
+        <table class="table umkm-table">
+            <thead><tr><th>Tanggal / Referensi</th><th>{{ 'Pelanggan' if is_receivable else 'Pemasok' }}</th><th>Keterangan</th><th class="text-end">{{ 'Penambahan' if is_receivable else 'Penambahan Hutang' }}</th><th class="text-end">Pembayaran</th><th class="text-end">Saldo setelah transaksi</th></tr></thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.entry_date }}<div class="small text-muted">{{ entry.reference or '-' }}</div></td>
+                    <td>{{ entry.party_name }}</td>
+                    <td>{{ entry.description }}<div class="small text-muted">{{ 'Tagihan' if entry.transaction_type == 'invoice' else 'Pembayaran' }}</div></td>
+                    <td class="text-end">{% if entry.transaction_type == 'invoice' %}Rp {{ entry.amount|id_number }}{% else %}-{% endif %}</td>
+                    <td class="text-end">{% if entry.transaction_type == 'payment' %}Rp {{ entry.amount|id_number }}{% else %}-{% endif %}</td>
+                    <td class="text-end fw-bold">Rp {{ entry.running_balance|id_number }}</td>
+                </tr>
+                {% else %}
+                <tr><td class="umkm-empty" colspan="6">Belum ada riwayat {{ title|lower }}.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const typeSelect = document.getElementById('transaction-type');
+    if (!typeSelect) return;
+    const invoiceGroup = document.querySelector('[data-account-group="invoice"]');
+    const paymentGroup = document.querySelector('[data-account-group="payment"]');
+    const cashFlowGroup = document.querySelector('[data-cash-flow-group]');
+    const invoiceAccount = document.getElementById('invoice-account');
+    const paymentAccount = document.getElementById('payment-account');
+    const cashFlowCategory = document.getElementById('cash-flow-category');
+    const updateTransactionFields = () => {
+        const isPayment = typeSelect.value === 'payment';
+        invoiceGroup.classList.toggle('d-none', isPayment);
+        paymentGroup.classList.toggle('d-none', !isPayment);
+        cashFlowGroup.classList.toggle('d-none', !isPayment);
+        invoiceAccount.disabled = isPayment;
+        invoiceAccount.required = !isPayment;
+        paymentAccount.disabled = !isPayment;
+        paymentAccount.required = isPayment;
+        cashFlowCategory.disabled = !isPayment;
+    };
+    typeSelect.addEventListener('change', updateTransactionFields);
+    updateTransactionFields();
+})();
+</script>
+{% endblock %}

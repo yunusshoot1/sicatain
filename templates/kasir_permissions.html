@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Hak Akses Kasir - SICATAT.IN{% endblock %}
+{% block content %}
+<style>
+.kasir-permissions-page{--kp-radius:18px}.kp-hero{background:linear-gradient(120deg,#312e81,#4f46e5 62%,#7c3aed);border-radius:21px;color:#fff;margin-bottom:1rem;padding:1.35rem 1.55rem}.kp-hero h1{color:#fff;font-size:1.35rem;font-weight:800;margin:.25rem 0}.kp-hero p{color:#e0e7ff;font-size:.72rem;margin:0}.kp-panel{background:#fff;border:1px solid var(--border);border-radius:var(--kp-radius);box-shadow:var(--shadow);overflow:hidden}.kp-note{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;color:#1e40af;font-size:.72rem;line-height:1.55;margin:1rem;padding:.75rem}.kp-toolbar{padding:1rem}.kp-toolbar label{font-size:.72rem;font-weight:700;margin-bottom:.4rem}.kp-table{font-size:.75rem;margin:0}.kp-table th{background:#f8fafc;color:#64748b;font-size:.62rem;letter-spacing:.07em;padding:.8rem;text-transform:uppercase}.kp-table td{border-color:#f1f5f9;padding:.85rem;vertical-align:middle}.kp-check{height:1.1rem;width:1.1rem}.kp-actions{border-top:1px solid var(--border);display:flex;justify-content:flex-end;padding:1rem}.kp-empty{color:#64748b;padding:2rem;text-align:center}
+</style>
+<main class="kasir-permissions-page">
+    <section class="kp-hero">
+        <span class="page-kicker" style="color:#e0e7ff">PENGATURAN TOKO · AKUN KASIR</span>
+        <h1>Manajemen Hak Akses Kasir</h1>
+        <p>Tentukan menu yang dapat dilihat dan digunakan oleh setiap kasir.</p>
+    </section>
+
+    <section class="kp-panel">
+        {% if kasirs %}
+        <form class="kp-toolbar" method="get" action="{{ url_for('main.kasir_permissions') }}">
+            <label for="kasir_id">Pilih akun kasir</label>
+            <select class="form-select" id="kasir_id" name="kasir_id" onchange="this.form.submit()">
+                {% for kasir in kasirs %}
+                <option value="{{ kasir.id }}" {% if selected_kasir and selected_kasir.id == kasir.id %}selected{% endif %}>
+                    {{ kasir.nama_lengkap }} ({{ kasir.username }})
+                </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        <form method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <input type="hidden" name="kasir_id" value="{{ selected_kasir.id }}">
+            <div class="kp-note">
+                <i class="bi bi-info-circle-fill me-1"></i>
+                Izin hanya berlaku untuk kasir yang dipilih. Menu yang dinonaktifkan disembunyikan dan akses langsung ke halamannya ditolak. Kas / Shift wajib aktif jika Transaksi atau Scanner diizinkan.
+            </div>
+            <div class="table-responsive">
+                <table class="table kp-table">
+                    <thead>
+                        <tr><th>Fitur</th><th class="text-center">Diizinkan</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for permission in permissions %}
+                        <tr>
+                            <td><strong>{{ permission_labels[permission] }}</strong></td>
+                            <td class="text-center">
+                                <input class="form-check-input kp-check" type="checkbox"
+                                       name="permission:{{ permission }}" value="1"
+                                       {% if values.get(permission, true) %}checked{% endif %}
+                                       aria-label="{{ permission_labels[permission] }} diizinkan">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="kp-actions">
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Simpan hak akses</button>
+            </div>
+        </form>
+        {% else %}
+        <div class="kp-empty">Belum ada akun kasir di toko ini yang dapat diatur.</div>
+        {% endif %}
+    </section>
+</main>
+{% endblock %}

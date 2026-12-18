@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Log Aktivitas - SICATAT.IN{% endblock %}
+{% block content %}
+<main class="container-fluid px-0">
+    <div class="page-heading mb-3">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-activity" aria-hidden="true"></i></span>
+            <div><span class="page-kicker">ADMIN TOKO</span><h1>Log aktivitas</h1><p>Aktivitas perubahan yang dilakukan Admin dan Kasir.</p></div>
+        </div>
+    </div>
+    <section class="card border-0 shadow-sm rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light"><tr><th>Waktu</th><th>Pengguna</th><th>Role</th><th>Aktivitas</th><th>Halaman</th></tr></thead>
+                <tbody>
+                    {% for item in activities %}
+                    <tr><td class="text-nowrap">{{ item.created_at }}</td><td>{{ item.user_name or 'Pengguna' }}</td><td>{{ (item.user_role or '')|title }}</td><td>{{ item.action|replace('_',' ')|title }}</td><td class="text-muted small">{{ item.details or '—' }}</td></tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-5"><i class="bi bi-journal-check d-block fs-3 mb-2"></i>Belum ada aktivitas tercatat.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}Barang Terlaris - SICATAT.IN{% endblock %}
+
+{% block content %}
+<style>
+    .best-page { --best-radius: 20px; }
+    .best-podium-heading { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: space-between; margin: 0 auto 0.9rem; max-width: 1080px; }
+    .best-podium-kicker { color: var(--ink); font-size: 0.78rem; font-weight: 800; letter-spacing: -0.01em; }
+    .best-podium-caption { color: var(--muted); font-size: 0.7rem; }
+    .best-podium { align-items: end; display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 auto 1.5rem; max-width: 1080px; }
+    .best-podium-slot { --rank-accent: #4338ca; --rank-tint: #eef2ff; --rank-border: #e0e7ff; min-width: 0; text-align: center; }
+    .best-podium-slot.rank-1 { --rank-accent: #b45309; --rank-tint: #fffbeb; --rank-border: #fde68a; }
+    .best-podium-slot.rank-2 { --rank-accent: #4338ca; --rank-tint: #eef2ff; --rank-border: #c7d2fe; }
+    .best-podium-slot.rank-3 { --rank-accent: #be123c; --rank-tint: #fff1f2; --rank-border: #fecdd3; }
+    .best-podium-card { background: #fff; border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: center; min-height: 225px; overflow: hidden; padding: 1.15rem 1rem; position: relative; transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease; }
+    .best-podium-card::before { background: var(--rank-accent); content: ''; height: 4px; left: 0; position: absolute; right: 0; top: 0; }
+    .best-podium-card:hover { border-color: var(--rank-border); box-shadow: var(--shadow-lg); transform: translateY(-3px); }
+    .best-podium-slot.rank-1 .best-podium-card { border-color: var(--rank-border); box-shadow: 0 18px 40px -24px rgba(180, 83, 9, 0.45); min-height: 270px; }
+    .best-podium-place { align-items: center; background: var(--rank-tint); border: 1px solid var(--rank-border); border-radius: 50%; color: var(--rank-accent); display: inline-flex; font-size: 1rem; font-weight: 800; height: 46px; justify-content: center; margin: 0 auto 0.85rem; width: 46px; }
+    .best-podium-slot.rank-1 .best-podium-place { font-size: 1.15rem; height: 54px; width: 54px; }
+    .best-podium-title { color: var(--ink); font-size: 0.9rem; font-weight: 800; line-height: 1.4; min-height: 2.45em; overflow-wrap: anywhere; }
+    .best-podium-code { color: var(--muted); font-size: 0.66rem; margin-top: 0.2rem; }
+    .best-podium-divider { background: #f1f5f9; height: 1px; margin: 0.85rem 0 0.7rem; }
+    .best-podium-count { color: var(--rank-accent); font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em; }
+    .best-podium-count span { color: var(--muted); font-size: 0.66rem; font-weight: 600; }
+    .best-podium-revenue { color: #64748b; font-size: 0.72rem; font-weight: 600; margin-top: 0.2rem; }
+    .best-podium-discount { color: #047857; font-size: 0.64rem; margin-top: 0.12rem; }
+    .best-podium-base { align-items: center; background: var(--rank-tint); border: 1px solid var(--rank-border); border-radius: 10px; color: var(--rank-accent); display: flex; font-size: 0.64rem; font-weight: 800; justify-content: center; letter-spacing: 0.08em; margin: 0.55rem auto 0; min-height: 30px; }
+    .best-panel { background: #fff; border: 1px solid var(--border); border-radius: var(--best-radius); box-shadow: var(--shadow); overflow: hidden; }
+    .best-panel-head { align-items: center; background: linear-gradient(135deg, #ffffff 0%, #fbfcff 100%); border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.9rem; justify-content: space-between; padding: 1.05rem 1.3rem; }
+    .best-panel-title { align-items: center; display: flex; gap: 0.75rem; }
+    .best-panel-icon { align-items: center; background: var(--brand-soft); border-radius: 12px; color: var(--brand-ink); display: inline-flex; flex: 0 0 40px; font-size: 0.98rem; height: 40px; justify-content: center; width: 40px; }
+    .best-panel-title h2 { color: var(--ink); font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+    .best-panel-title p { color: var(--muted); font-size: 0.67rem; margin: 0.1rem 0 0; }
+    .best-table { font-size: 0.78rem; margin: 0; }
+    .best-table thead th { background: #f8fafc; color: #64748b; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.08em; padding: 0.75rem 1.15rem; text-transform: uppercase; white-space: nowrap; }
+    .best-table tbody td { border-color: #f1f5f9; padding: 0.8rem 1.15rem; vertical-align: middle; }
+    .best-table tbody tr:hover { background: #fafbff; }
+    .best-rank { align-items: center; background: #f1f5f9; border-radius: 9px; color: #64748b; display: inline-flex; font-size: 0.68rem; font-weight: 800; height: 30px; justify-content: center; width: 30px; }
+    .best-rank.is-top-1 { background: #fffbeb; color: #b45309; }
+    .best-rank.is-top-2 { background: #eef2ff; color: #4338ca; }
+    .best-rank.is-top-3 { background: #fff1f2; color: #be123c; }
+    .best-product { align-items: center; display: flex; gap: 0.65rem; min-width: 190px; }
+    .best-product-avatar { align-items: center; background: var(--brand-soft); border-radius: 10px; color: var(--brand-ink); display: inline-flex; flex: 0 0 34px; font-size: 0.72rem; font-weight: 800; height: 34px; justify-content: center; width: 34px; }
+    .best-product-name { color: var(--ink); display: block; font-weight: 800; }
+    .best-product-code { color: var(--muted); display: block; font-size: 0.62rem; margin-top: 0.08rem; }
+    .best-sold { background: #ecfdf5; border-radius: 999px; color: #047857; display: inline-flex; font-size: 0.65rem; font-weight: 800; padding: 0.28rem 0.55rem; white-space: nowrap; }
+    .best-revenue { color: var(--ink); font-weight: 800; white-space: nowrap; }
+    .best-empty { color: var(--muted); padding: 3rem 1rem !important; text-align: center; }
+    .best-empty i { color: #cbd5e1; display: block; font-size: 2rem; margin-bottom: 0.55rem; }
+    @media (max-width: 767.98px) {
+        .best-podium-heading { align-items: flex-start; flex-direction: column; gap: 0.15rem; }
+        .best-podium { gap: 0.45rem; }
+        .best-podium-card, .best-podium-slot.rank-2 .best-podium-card { min-height: 210px; padding: 0.85rem 0.45rem; }
+        .best-podium-slot.rank-1 .best-podium-card { min-height: 235px; }
+        .best-podium-title { font-size: 0.73rem; }
+        .best-podium-count { font-size: 0.9rem; }
+        .best-podium-count span, .best-podium-revenue, .best-podium-base { font-size: 0.59rem; }
+        .best-podium-place { height: 36px; margin-bottom: 0.6rem; width: 36px; }
+        .best-podium-slot.rank-1 .best-podium-place { height: 42px; width: 42px; }
+        .best-panel-head { padding: 0.95rem 1rem; }
+    }
+</style>
+
+<main class="best-page">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Manajemen</span>
+                <h1>Barang Terlaris</h1>
+                <p>Daftar produk terlaris berdasarkan transaksi yang selesai.</p>
+            </div>
+        </div>
+        <div class="page-heading-actions">
+            <span class="chip"><i class="bi bi-award" aria-hidden="true"></i>Top {{ terlaris|length }} produk</span>
+        </div>
+    </div>
+
+    {% if terlaris %}
+    {% set podium_order = [1, 0, 2] %}
+    <div class="best-podium-heading">
+        <span class="best-podium-kicker">Podium Penjualan</span>
+        <span class="best-podium-caption">3 produk dengan penjualan tertinggi</span>
+    </div>
+    <section class="best-podium" aria-label="Peringkat tiga barang terlaris">
+        {% for index in podium_order %}
+        {% if index < terlaris|length %}
+        {% set item = terlaris[index] %}
+        {% set rank = index + 1 %}
+        <div class="best-podium-slot rank-{{ rank }}">
+            <div class="best-podium-card">
+                <div class="best-podium-place" aria-label="Juara {{ rank }}">{% if rank == 1 %}<i class="bi bi-trophy-fill" aria-hidden="true"></i>{% else %}{{ rank }}{% endif %}</div>
+                <div class="best-podium-title">{{ item.nama_barang }}</div>
+                <div class="best-podium-code">{{ item.kode_barang }}</div>
+                <div class="best-podium-divider"></div>
+                <div class="best-podium-count">{{ item.total_terjual }} <span>terjual</span></div>
+                <div class="best-podium-revenue">Rp {{ item.total_pendapatan | id_number }}</div>
+                {% if item.total_diskon %}<div class="best-podium-discount">Diskon Rp {{ item.total_diskon | id_number }}</div>{% endif %}
+            </div>
+            <div class="best-podium-base">PERINGKAT {{ rank }}</div>
+        </div>
+        {% endif %}
+        {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="best-panel" aria-labelledby="bestListTitle">
+        <div class="best-panel-head">
+            <div class="best-panel-title">
+                <span class="best-panel-icon"><i class="bi bi-list-ol" aria-hidden="true"></i></span>
+                <div>
+                    <h2 id="bestListTitle">Daftar Penjualan Produk</h2>
+                    <p>Diurutkan dari jumlah unit terjual terbanyak.</p>
+                </div>
+            </div>
+            <span class="chip"><i class="bi bi-graph-up-arrow" aria-hidden="true"></i>10 besar</span>
+        </div>
+        <div class="table-responsive">
+            <table class="table best-table">
+                <thead>
+                    <tr><th>#</th><th>Nama Barang</th><th>Total Terjual</th><th>Diskon</th><th>Pendapatan Bersih</th></tr>
+                </thead>
+                <tbody>
+                    {% for item in terlaris %}
+                    <tr>
+                        <td><span class="best-rank {% if loop.index == 1 %}is-top-1{% elif loop.index == 2 %}is-top-2{% elif loop.index == 3 %}is-top-3{% endif %}">{{ loop.index }}</span></td>
+                        <td>
+                            <div class="best-product">
+                                <span class="best-product-avatar">{{ (item.nama_barang or 'P')[:1]|upper }}</span>
+                                <div>
+                                    <span class="best-product-name">{{ item.nama_barang }}</span>
+                                    <span class="best-product-code">{{ item.kode_barang }}</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="best-sold"><i class="bi bi-bag-check me-1" aria-hidden="true"></i>{{ item.total_terjual }} unit</span></td>
+                        <td><span class="best-revenue">Rp {{ item.total_diskon | id_number }}</span></td>
+                        <td><span class="best-revenue">Rp {{ item.total_pendapatan | id_number }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="best-empty"><i class="bi bi-bar-chart" aria-hidden="true"></i>Tidak ada data barang terlaris.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}

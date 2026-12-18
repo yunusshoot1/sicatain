@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Akun Akuntan - SICATAT.IN{% endblock %}
+{% block content %}
+<main class="container-fluid px-0">
+    <div class="page-heading mb-3">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-journal-check" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">LAYANAN TOKO</span>
+                <h1>Akun Akuntan</h1>
+                <p>Buat dan kelola akses pembukuan yang terhubung dengan toko POS ini.</p>
+            </div>
+        </div>
+        {% if not account %}
+        <div class="page-heading-actions">
+            <a class="btn btn-primary" href="#formAkun"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah Akun Akuntan</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="alert alert-info d-flex align-items-start gap-2 rounded-4 mb-3" role="status">
+        <i class="bi bi-info-circle-fill mt-1 flex-shrink-0" aria-hidden="true"></i>
+        <div>
+            <strong>Modul pembukuan terintegrasi</strong>
+            <div class="small">Pembukuan berada di website SICATAT.IN dengan halaman dan login khusus. Transaksi POS toko ini tersinkron otomatis ke akun pembukuan terkait.</div>
+        </div>
+    </div>
+
+    {% if account %}
+    <section class="card border-0 shadow-sm rounded-4 overflow-hidden" aria-labelledby="umkmAccountTitle">
+        <div class="card-header bg-white border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2 px-3 px-lg-4 py-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary" style="width:42px;height:42px">
+                    <i class="bi bi-person-vcard fs-5" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <h2 class="h6 fw-bold mb-1" id="umkmAccountTitle">Akun Akuntan Toko</h2>
+                    <p class="text-muted small mb-0">Informasi akun yang terhubung ke toko ini.</p>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="badge rounded-pill text-bg-success"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i>Terhubung ke POS</span>
+                <form method="post" class="m-0" data-confirm-message="Reset password akun akuntan ini? Password sementara baru akan dibuat dan pemilik harus menggantinya saat login.">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="reset_password">
+                    <button class="btn btn-sm btn-outline-primary" type="submit"><i class="bi bi-key me-1" aria-hidden="true"></i>Reset Password</button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body p-3 p-lg-4">
+            {% if account.initial_password %}
+            <div class="alert alert-success rounded-3 d-flex align-items-start gap-2" role="status">
+                <i class="bi bi-shield-check mt-1" aria-hidden="true"></i>
+                <div><strong>Password sementara siap.</strong> Simpan dan berikan kepada pemilik usaha. Password hanya ditampilkan sekarang dan wajib diganti saat login.</div>
+            </div>
+            {% endif %}
+            <div class="row g-3">
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Nama usaha / toko</small><strong>{{ account.nama_usaha or '-' }}</strong></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Nama pemilik</small><strong>{{ account.nama_lengkap or '-' }}</strong></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Username login</small><strong><code>{{ account.username }}</code></strong></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Email</small><strong>{{ account.email or '-' }}</strong></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Nomor telepon</small><strong>{{ account.telepon or '-' }}</strong></div>
+                </div>
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="border rounded-3 bg-light p-3 h-100"><small class="d-block text-muted mb-1">Alamat usaha</small><strong>{{ account.alamat or '-' }}</strong></div>
+                </div>
+                {% if account.initial_password %}
+                <div class="col-12 col-md-6">
+                    <div class="border border-success-subtle rounded-3 bg-success-subtle p-3 h-100">
+                        <small class="d-block text-success-emphasis mb-1">Password sementara</small>
+                        <strong><code>{{ account.initial_password }}</code></strong>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+    {% else %}
+    <section class="card border-0 shadow-sm rounded-4 overflow-hidden" id="formAkun" aria-labelledby="createUmkmAccountTitle">
+        <div class="card-header bg-white border-bottom px-3 px-lg-4 py-3">
+            <div class="d-flex align-items-center gap-3">
+                <span class="d-inline-flex align-items-center justify-content-center rounded-3 bg-primary-subtle text-primary" style="width:42px;height:42px">
+                    <i class="bi bi-person-plus fs-5" aria-hidden="true"></i>
+                </span>
+                <div>
+                    <h2 class="h6 fw-bold mb-1" id="createUmkmAccountTitle">Buat Akun Akuntan</h2>
+                    <p class="text-muted small mb-0">Akun ini khusus untuk pemilik usaha dan terhubung dengan transaksi POS toko.</p>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-3 p-lg-4">
+            <form method="post" class="row g-3">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="create">
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="store_name">Nama usaha atau nama toko</label>
+                    <input class="form-control" id="store_name" name="store_name" maxlength="200" autocomplete="organization" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="owner_name">Nama pemilik usaha</label>
+                    <input class="form-control" id="owner_name" name="owner_name" maxlength="100" autocomplete="name" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="email">Email</label>
+                    <input class="form-control" type="email" id="email" name="email" maxlength="100" autocomplete="email" required>
+                </div>
+                <div class="col-12 col-md-6">
+                    <label class="form-label fw-semibold" for="phone">Nomor telepon</label>
+                    <input class="form-control" type="tel" id="phone" name="phone" maxlength="50" autocomplete="tel" required>
+                </div>
+                <div class="col-12">
+                    <label class="form-label fw-semibold" for="address">Alamat usaha <span class="text-muted fw-normal">(opsional)</span></label>
+                    <textarea class="form-control" id="address" name="address" rows="3" maxlength="65535" autocomplete="street-address"></textarea>
+                </div>
+                <div class="col-12 d-flex flex-wrap align-items-center gap-3 pt-1">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan Akun Akuntan</button>
+                    <span class="small text-muted">Kredensial awal akun akuntan akan ditampilkan setelah akun berhasil dibuat.</span>
+                </div>
+            </form>
+        </div>
+    </section>
+    {% endif %}
+</main>
+{% endblock %}

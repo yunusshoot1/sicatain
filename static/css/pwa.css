@@ -1,0 +1,1005 @@
+.pwa-install-banner[hidden],
+.pwa-ios-help[hidden] {
+  display: none !important;
+}
+
+.pwa-install-banner {
+  align-items: center;
+  box-sizing: border-box;
+  display: grid;
+  height: 100vh;
+  height: 100dvh;
+  justify-items: center;
+  left: 0;
+  margin: 0;
+  padding: 20px;
+  position: fixed;
+  top: 0;
+  width: 100vw;
+  z-index: 3000;
+}
+
+.pwa-install-banner:not([hidden]) {
+  animation: pwa-install-backdrop-enter .24s ease-out both;
+}
+
+@keyframes pwa-install-backdrop-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pwa-install-banner-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.pwa-install-backdrop {
+  backdrop-filter: blur(2px);
+  background: rgba(5, 12, 31, .56);
+  inset: 0;
+  position: fixed;
+}
+
+.pwa-install-dialog {
+  animation: pwa-install-dialog-enter .38s cubic-bezier(.2, .8, .2, 1) both;
+  background: #fff;
+  border: 1px solid #e8edf7;
+  border-radius: 20px;
+  box-sizing: border-box;
+  box-shadow: 0 26px 80px rgba(5, 12, 31, .28);
+  color: #17233f;
+  display: grid;
+  gap: 18px;
+  grid-area: 1 / 1;
+  max-width: 500px;
+  padding: 22px 24px;
+  position: relative;
+  width: min(500px, 100%);
+  z-index: 1;
+}
+
+@keyframes pwa-install-dialog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.pwa-install-title {
+  color: #596780;
+  font: 500 13px/1.4 system-ui, sans-serif;
+}
+
+.pwa-install-content {
+  align-items: center;
+  display: flex;
+  gap: 15px;
+}
+
+.pwa-install-icon {
+  border-radius: 13px;
+  flex: 0 0 64px;
+  height: 64px;
+  object-fit: cover;
+  width: 64px;
+}
+
+.pwa-install-copy {
+  display: grid;
+  flex: 1 1 auto;
+  font: 500 14px/1.5 system-ui, sans-serif;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pwa-install-copy span {
+  color: #66738b;
+}
+
+.pwa-install-copy .pwa-ios-help {
+  color: #173b91;
+  font-size: 12px;
+}
+
+.pwa-install-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.pwa-install-button {
+  background: linear-gradient(110deg, #2861f4, #4148e8);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  box-shadow: 0 8px 18px rgba(49, 85, 222, .18);
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: 700 13px/1 system-ui, sans-serif;
+  min-height: 42px;
+  padding: 0 20px;
+}
+
+.pwa-install-button:hover {
+  filter: brightness(1.06);
+}
+
+.pwa-install-cancel {
+  background: #fff;
+  border: 1px solid #dfe6f2;
+  border-radius: 999px;
+  color: #53617a;
+  cursor: pointer;
+  flex: 0 0 auto;
+  font: 600 13px/1 system-ui, sans-serif;
+  min-height: 42px;
+  padding: 0 18px;
+}
+
+.pwa-install-cancel:hover {
+  background: #f7f9fd;
+}
+
+.login-loading-overlay[hidden] {
+  display: none !important;
+}
+
+.login-loading-overlay {
+  align-items: center;
+  background:
+    radial-gradient(ellipse at 50% 44%, rgba(49, 95, 240, .45), transparent 34%),
+    linear-gradient(135deg, #071638 0%, #102d70 58%, #1643d1 100%);
+  display: grid;
+  inset: 0;
+  justify-items: center;
+  padding: 20px;
+  position: fixed;
+  z-index: 5000;
+}
+
+.login-loading-content {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+
+.login-loading-logo {
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  height: 86px;
+  width: 86px;
+}
+
+.login-loading-logo img {
+  filter: drop-shadow(0 10px 24px rgba(2, 10, 30, .28));
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.login-loading-status {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.login-loading-spinner {
+  animation: login-loading-spin .8s linear infinite;
+  border: 2px solid rgba(255, 255, 255, .28);
+  border-radius: 50%;
+  border-top-color: #fff;
+  height: 30px;
+  width: 30px;
+}
+
+.login-loading-message {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .01em;
+}
+
+@keyframes login-loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+.pwa-login-page {
+  align-items: center;
+  background: linear-gradient(145deg, #2861f4 0%, #1744b6 48%, #081537 100%);
+  box-sizing: border-box;
+  color: #101d3c;
+  display: flex;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  justify-content: center;
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-x: hidden;
+  padding: 26px 18px;
+  position: relative;
+}
+
+.pwa-login-page::before,
+.pwa-login-page::after {
+  border-radius: 50%;
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: 0;
+}
+
+.pwa-login-page::before {
+  background: rgba(255, 255, 255, .08);
+  height: 300px;
+  left: -150px;
+  top: -150px;
+  width: 300px;
+}
+
+.pwa-login-page::after {
+  background: rgba(94, 139, 255, .18);
+  bottom: 0;
+  height: 250px;
+  right: 0;
+  width: 250px;
+}
+
+.pwa-login-shell {
+  border: 1px solid rgba(222, 230, 243, .9);
+  border-radius: 27px;
+  box-shadow: 0 35px 90px rgba(15, 35, 78, .18);
+  display: grid;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  max-height: calc(100dvh - 52px);
+  max-width: 900px;
+  min-height: min(560px, calc(100dvh - 52px));
+  overflow: auto;
+  position: relative;
+  transition: border-radius .48s cubic-bezier(.2, .8, .2, 1), box-shadow .48s cubic-bezier(.2, .8, .2, 1), grid-template-columns .48s cubic-bezier(.2, .8, .2, 1), max-width .48s cubic-bezier(.2, .8, .2, 1), min-height .48s cubic-bezier(.2, .8, .2, 1), transform .48s cubic-bezier(.2, .8, .2, 1);
+  width: 100%;
+  z-index: 1;
+}
+
+.pwa-login-brand {
+  background:
+    radial-gradient(90% 80% at 0% 0%, rgba(71, 108, 255, .48), transparent 56%),
+    radial-gradient(70% 60% at 100% 100%, rgba(124, 58, 237, .2), transparent 60%),
+    linear-gradient(150deg, #0a1c48 0%, #0a1e4d 55%, #0d2a66 100%);
+  border-radius: 26px 0 0 26px;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 42px 38px;
+  position: relative;
+  transition: border-radius .48s cubic-bezier(.2, .8, .2, 1), padding .48s cubic-bezier(.2, .8, .2, 1);
+}
+
+.pwa-login-brand::before {
+  background-image: radial-gradient(rgba(255, 255, 255, .2) 1px, transparent 1px);
+  background-size: 22px 22px;
+  content: "";
+  inset: 0;
+  mask-image: radial-gradient(ellipse 80% 80% at 20% 10%, #000, transparent 75%);
+  opacity: .35;
+  pointer-events: none;
+  position: absolute;
+}
+
+.pwa-login-brand-logo {
+  filter: brightness(0) invert(1);
+  height: 50px;
+  object-fit: contain;
+  object-position: left center;
+  position: relative;
+  transition: height .48s cubic-bezier(.2, .8, .2, 1), object-position .48s cubic-bezier(.2, .8, .2, 1), width .48s cubic-bezier(.2, .8, .2, 1);
+  width: 154px;
+  z-index: 1;
+}
+
+.pwa-login-brand-copy {
+  position: relative;
+  transition: opacity .32s ease, transform .48s cubic-bezier(.2, .8, .2, 1), visibility .32s ease;
+  z-index: 1;
+}
+
+.pwa-login-brand-copy h1 {
+  color: #fff;
+  font-size: clamp(27px, 3.2vw, 34px);
+  letter-spacing: -.055em;
+  line-height: 1.14;
+  margin: 0;
+}
+
+.pwa-login-brand-copy > p {
+  color: #a9bce2;
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 13px 0 0;
+  max-width: 370px;
+}
+
+.pwa-login-benefits {
+  display: grid;
+  gap: 12px;
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+}
+
+.pwa-login-benefits li {
+  align-items: center;
+  color: #d4dff2;
+  display: flex;
+  font-size: 12px;
+  font-weight: 600;
+  gap: 9px;
+}
+
+.pwa-login-benefits li span {
+  align-items: center;
+  background: rgba(46, 224, 180, .14);
+  border-radius: 50%;
+  color: #5ce0c0;
+  display: inline-flex;
+  flex: 0 0 19px;
+  height: 19px;
+  justify-content: center;
+  width: 19px;
+}
+
+.pwa-login-benefits svg {
+  fill: none;
+  height: 12px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2.5;
+  width: 12px;
+}
+
+.pwa-login-panel {
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 29px 27px 25px;
+  transition: border-radius .48s cubic-bezier(.2, .8, .2, 1), box-shadow .48s cubic-bezier(.2, .8, .2, 1), padding .48s cubic-bezier(.2, .8, .2, 1);
+}
+
+.pwa-login-panel h2 {
+  color: #101d3c;
+  font-size: clamp(25px, 3vw, 30px);
+  letter-spacing: -.05em;
+  line-height: 1.15;
+  margin: 0;
+  text-align: center;
+}
+
+.pwa-login-description {
+  color: #7e8ba6;
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 8px 0 28px;
+  text-align: center;
+}
+
+.pwa-login-form {
+  display: grid;
+  gap: 17px;
+}
+
+.pwa-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  padding-top: 6px;
+  position: relative;
+}
+
+.pwa-login-field-icon {
+  color: #2861f4;
+  display: block;
+  fill: currentColor;
+  height: 17px;
+  left: 15px;
+  position: absolute;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  top: calc(50% + 3px);
+  transform: translateY(-50%);
+  width: 17px;
+  z-index: 1;
+}
+
+.pwa-login-field label {
+  background: transparent;
+  border-radius: 10px;
+  color: #7e8ba6;
+  font-size: 13px;
+  left: 43px;
+  letter-spacing: normal;
+  padding: 0;
+  position: absolute;
+  top: calc(50% + 3px);
+  transform: translateY(-50%);
+  transition: background-color .18s, color .18s, font-size .18s, left .18s, letter-spacing .18s, padding .18s, top .18s, transform .18s;
+  z-index: 1;
+}
+
+.pwa-login-field input {
+  background: #edf3ff;
+  border: 1px solid #e0e8f7;
+  border-radius: 13px;
+  box-sizing: border-box;
+  color: #081538;
+  font: inherit;
+  font-size: 13px;
+  height: 53px;
+  outline: none;
+  padding: 0 13px 0 43px;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  width: 100%;
+}
+
+.pwa-login-field input::placeholder {
+  color: #a6b3c8;
+  opacity: 0;
+  transition: opacity .18s;
+}
+
+.pwa-login-field input:focus::placeholder {
+  opacity: 1;
+}
+
+.pwa-login-field:focus-within label,
+.pwa-login-field.has-value label,
+.pwa-login-field:has(input:autofill) label,
+.pwa-login-field:has(input:-webkit-autofill) label,
+.pwa-login-field:has(input:not(:placeholder-shown)) label {
+  background: #edf3ff;
+  color: #2258f5;
+  font-size: 9px;
+  font-weight: 700;
+  left: 13px;
+  letter-spacing: .06em;
+  padding: 2px 7px;
+  top: -3px;
+  transform: none;
+}
+
+.pwa-login-field:focus-within label {
+  background: #f5f8ff;
+}
+
+.pwa-login-field input:focus {
+  background: #f5f8ff;
+  border-color: #5b86ff;
+  box-shadow: 0 0 0 3px rgba(34, 88, 245, .12);
+}
+
+.pwa-password-wrap {
+  position: relative;
+}
+
+.pwa-password-wrap .pwa-login-field-icon {
+  fill: none;
+  top: 50%;
+}
+
+.pwa-password-wrap input {
+  padding-right: 47px;
+}
+
+.pwa-password-toggle {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 7px;
+  color: #94a2b8;
+  cursor: pointer;
+  display: flex;
+  height: 35px;
+  justify-content: center;
+  position: absolute;
+  right: 6px;
+  top: 9px;
+  width: 35px;
+}
+
+.pwa-password-toggle:hover {
+  background: #eef3fb;
+  color: #315ff0;
+}
+
+.pwa-password-toggle svg {
+  fill: none;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 17px;
+}
+
+.pwa-login-options {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -3px;
+}
+
+.pwa-login-options a,
+.pwa-login-register a {
+  color: #2258f5;
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.pwa-login-options a:hover,
+.pwa-login-register a:hover {
+  text-decoration: underline;
+}
+
+.pwa-login-submit {
+  align-items: center;
+  background: linear-gradient(110deg, #2861f4, #4148e8);
+  border: 0;
+  border-radius: 11px;
+  box-shadow: 0 10px 20px rgba(49, 85, 222, .2);
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  font: 800 13px/1 system-ui, sans-serif;
+  gap: 9px;
+  height: 53px;
+  justify-content: center;
+  margin-top: 1px;
+  transition: filter .2s, transform .2s;
+  width: 100%;
+}
+
+.pwa-login-submit:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.pwa-login-submit svg {
+  fill: none;
+  height: 16px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  width: 16px;
+}
+
+.pwa-login-guide {
+  align-items: center;
+  background: #f5f7fc;
+  border: 1px solid #e1e8f4;
+  border-radius: 11px;
+  color: #2349a5;
+  display: flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 9px;
+  height: 44px;
+  justify-content: center;
+  text-decoration: none;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+
+.pwa-login-guide:hover {
+  background: #edf3ff;
+  border-color: #cbd9f4;
+  transform: translateY(-1px);
+}
+
+.pwa-login-guide svg {
+  fill: none;
+  height: 17px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 17px;
+}
+
+.pwa-login-divider {
+  align-items: center;
+  color: #a5b0c1;
+  display: flex;
+  font-size: 9px;
+  font-weight: 700;
+  gap: 11px;
+  letter-spacing: .06em;
+  margin: 20px 0 14px;
+  text-transform: uppercase;
+}
+
+.pwa-login-divider::before,
+.pwa-login-divider::after {
+  background: #ebf0f8;
+  content: "";
+  flex: 1;
+  height: 1px;
+}
+
+.pwa-login-register {
+  color: #7e8ba6;
+  font-size: 11px;
+  margin: 0;
+  text-align: center;
+}
+
+.pwa-login-register a {
+  margin-left: 4px;
+}
+
+.pwa-login-security {
+  align-items: center;
+  color: #a1adbf;
+  display: flex;
+  font-size: 10px;
+  gap: 5px;
+  justify-content: center;
+  margin: 18px 0 0;
+}
+
+.pwa-login-security svg {
+  fill: none;
+  height: 12px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+  width: 12px;
+}
+
+.pwa-login-alert {
+  background: #fff1f2;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+  color: #be123c;
+  font-size: 12px;
+  line-height: 1.5;
+  margin: -12px 0 16px;
+  padding: 10px 12px;
+}
+
+@keyframes pwa-login-mobile-morph {
+  from {
+    filter: blur(2px);
+    opacity: .82;
+    transform: translateY(14px) scale(.96);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes pwa-login-desktop-morph {
+  from {
+    filter: blur(2px);
+    opacity: .82;
+    transform: translateY(-14px) scale(.96);
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 760px) {
+  .pwa-login-page {
+    align-items: center;
+    background: linear-gradient(145deg, #2861f4 0%, #1744b6 48%, #081537 100%);
+    min-height: 100vh;
+    min-height: 100svh;
+    overflow-x: hidden;
+    padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    position: relative;
+  }
+
+  .pwa-login-page::before,
+  .pwa-login-page::after {
+    border-radius: 50%;
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    z-index: 0;
+  }
+
+  .pwa-login-page::before {
+    background: rgba(255, 255, 255, .08);
+    height: 300px;
+    left: -150px;
+    top: -150px;
+    width: 300px;
+  }
+
+  .pwa-login-page::after {
+    background: rgba(94, 139, 255, .18);
+    bottom: 0;
+    height: 250px;
+    right: 0;
+    width: 250px;
+  }
+
+  .pwa-login-shell {
+    align-items: stretch;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    animation: pwa-login-mobile-morph .48s cubic-bezier(.2, .8, .2, 1) both;
+    max-height: none;
+    max-width: 460px;
+    min-height: 0;
+    overflow: visible;
+    position: relative;
+    width: 100%;
+    z-index: 1;
+  }
+
+  .pwa-login-brand {
+    align-items: center;
+    background: transparent;
+    border-radius: 0;
+    justify-content: center;
+    min-height: 0;
+    padding: 0 12px 20px;
+  }
+
+  .pwa-login-brand-logo {
+    height: 54px;
+    object-position: center;
+    width: 176px;
+  }
+
+  .pwa-login-brand-copy {
+    opacity: 0;
+    pointer-events: none;
+    position: absolute;
+    transform: translateY(-12px);
+    visibility: hidden;
+  }
+
+  .pwa-login-panel {
+    background: #fff;
+    border: 1px solid rgba(255, 255, 255, .72);
+    border-radius: 27px;
+    box-shadow: 0 24px 60px rgba(4, 14, 42, .24);
+    padding: 29px 27px 25px;
+    align-self: center;
+    box-sizing: border-box;
+    width: calc(100% - 28px);
+  }
+
+  .pwa-login-panel h2,
+  .pwa-login-description {
+    text-align: center;
+  }
+
+  .pwa-login-description {
+    margin: 8px 0 28px;
+  }
+
+  .pwa-login-form {
+    gap: 17px;
+  }
+
+  .pwa-login-field {
+    gap: 0;
+    padding-top: 6px;
+  }
+
+  .pwa-login-field input {
+    background: #edf3ff;
+    border-color: #e0e8f7;
+    border-radius: 13px;
+    height: 53px;
+    padding-left: 43px;
+  }
+
+  .pwa-login-field input:focus {
+    background: #f5f8ff;
+    border-color: #5b86ff;
+    box-shadow: 0 0 0 3px rgba(34, 88, 245, .12);
+  }
+
+  .pwa-login-field-icon {
+    color: #2861f4;
+    display: block;
+    fill: currentColor;
+    height: 17px;
+    left: 15px;
+    position: absolute;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.7;
+    top: calc(50% + 3px);
+    transform: translateY(-50%);
+    width: 17px;
+    z-index: 1;
+  }
+
+  .pwa-password-wrap .pwa-login-field-icon {
+    fill: none;
+    left: 15px;
+    top: 50%;
+  }
+
+  .pwa-password-wrap input {
+    border-radius: 13px;
+    height: 53px;
+    padding-left: 43px;
+    padding-right: 47px;
+  }
+
+  .pwa-password-toggle {
+    right: 8px;
+    top: 9px;
+  }
+
+  .pwa-login-options {
+    margin-top: -6px;
+    padding-right: 2px;
+  }
+
+  .pwa-login-submit {
+    border-radius: 13px;
+    height: 53px;
+    margin-top: -1px;
+  }
+
+  .pwa-login-divider {
+    margin: 18px 0 13px;
+  }
+
+  .pwa-login-security {
+    line-height: 1.5;
+    margin-top: 16px;
+  }
+}
+
+@media (min-width: 761px) {
+  .pwa-login-shell {
+    animation: pwa-login-desktop-morph .48s cubic-bezier(.2, .8, .2, 1) both;
+  }
+}
+
+@media (max-width: 520px) {
+  .pwa-install-banner {
+    padding: 14px;
+  }
+
+  .pwa-install-dialog {
+    gap: 16px;
+    padding: 18px;
+  }
+
+  .pwa-install-title {
+    font-size: 12px;
+  }
+
+  .pwa-install-icon {
+    flex-basis: 56px;
+    height: 56px;
+    width: 56px;
+  }
+
+  .pwa-install-copy {
+    font-size: 13px;
+  }
+
+  .pwa-install-button,
+  .pwa-install-cancel {
+    min-height: 40px;
+    padding: 0 15px;
+  }
+
+  .pwa-login-page {
+    padding: max(20px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .pwa-login-brand {
+    padding-bottom: 17px;
+  }
+
+  .pwa-login-brand-logo {
+    height: 80px;
+    width: auto;
+  }
+
+  .pwa-login-panel {
+    border-radius: 24px;
+    padding: 25px 22px 23px;
+    width: calc(100% - 28px);
+  }
+
+  .pwa-login-description {
+    margin-bottom: 21px;
+  }
+}
+
+@media (max-width: 520px) and (max-height: 600px) {
+  .pwa-login-page {
+    padding-bottom: max(8px, env(safe-area-inset-bottom));
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+
+  .pwa-login-brand {
+    padding-bottom: 12px;
+  }
+
+  .pwa-login-brand-logo {
+    height: 80px;
+    width: auto;
+  }
+
+  .pwa-login-panel {
+    padding: 20px 20px 18px;
+    width: calc(100% - 24px);
+  }
+
+  .pwa-login-description {
+    margin-bottom: 18px;
+  }
+
+  .pwa-login-form {
+    gap: 14px;
+  }
+
+  .pwa-login-divider {
+    margin: 12px 0 8px;
+  }
+
+  .pwa-login-security {
+    margin-top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pwa-login-shell,
+  .pwa-login-brand,
+  .pwa-login-brand-logo,
+  .pwa-login-brand-copy,
+  .pwa-login-panel {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pwa-install-banner:not([hidden]) {
+    animation: pwa-install-banner-fade .16s ease-out both;
+  }
+
+  .pwa-install-dialog {
+    animation: none;
+  }
+
+  .login-loading-spinner {
+    animation-duration: 2.5s;
+  }
+}

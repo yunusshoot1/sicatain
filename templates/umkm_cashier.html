@@ -1,0 +1,28 @@
+{% extends "umkm_base.html" %}
+{% block title %}Aktivitas Kasir - Pembukuan UMKM{% endblock %}
+{% block content %}
+<header class="umkm-heading"><div><h1>Aktivitas Kasir</h1><p>Pantau penjualan POS. Halaman ini hanya membaca transaksi yang sudah tercatat di kasir.</p></div></header>
+<section class="umkm-card mb-4">
+    <div class="umkm-card-body">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-sm-6 col-lg-3"><label class="form-label" for="q">Cari transaksi atau kasir</label><input class="form-control" id="q" name="q" value="{{ search }}" placeholder="Kode transaksi / nama kasir"></div>
+            <div class="col-sm-6 col-lg-3"><label class="form-label" for="start_date">Dari tanggal</label><input class="form-control" type="date" id="start_date" name="start_date" value="{{ start_date }}"></div>
+            <div class="col-sm-6 col-lg-3"><label class="form-label" for="end_date">Sampai tanggal</label><input class="form-control" type="date" id="end_date" name="end_date" value="{{ end_date }}"></div>
+            <div class="col-sm-6 col-lg-3 d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-search me-1"></i>Cari</button><a class="btn btn-outline-secondary" href="{{ url_for('main.umkm_cashier_sales') }}">Reset</a></div>
+        </form>
+    </div>
+</section>
+{% if detail %}
+<section class="umkm-card mb-4">
+    <div class="umkm-card-head"><div><h2>Transaksi {{ detail.kode_transaksi }}</h2><span class="text-muted small">{{ detail.created_at }} · {{ detail.nama_kasir }} · {{ 'Selesai' if detail.status == 'selesai' else 'Batal' }}</span></div><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('main.umkm_cashier_sales', q=search, start_date=start_date, end_date=end_date) }}">Kembali</a></div>
+    <div class="table-responsive"><table class="table umkm-table"><thead><tr><th>Produk</th><th>Jumlah</th><th>Harga</th><th>Diskon</th><th>Subtotal</th></tr></thead><tbody>
+    {% for item in detail.items %}<tr><td>{{ item.nama_barang or 'Produk dihapus' }}<div class="small text-muted">{{ item.kode_barang or '-' }}</div></td><td>{{ item.jumlah }}</td><td>Rp {{ item.harga_saat_transaksi|id_number }}</td><td>Rp {{ item.diskon_nominal|id_number }}</td><td>Rp {{ item.subtotal|id_number }}</td></tr>{% endfor %}
+    </tbody><tfoot><tr><th colspan="4" class="text-end">Total · {{ detail.metode_pembayaran }}</th><th>Rp {{ detail.total|id_number }}</th></tr></tfoot></table></div>
+</section>
+{% endif %}
+<section class="umkm-card"><div class="umkm-card-head"><h2>Riwayat Penjualan</h2><span class="text-muted small">Maksimal 200 transaksi</span></div>
+{% if sales %}<div class="table-responsive"><table class="table umkm-table"><thead><tr><th>Kode / Waktu</th><th>Kasir</th><th>Produk</th><th>Diskon</th><th>Pembayaran</th><th class="text-end">Total</th><th></th></tr></thead><tbody>
+{% for sale in sales %}<tr><td><strong>{{ sale.kode_transaksi }}</strong><div class="small text-muted">{{ sale.created_at }}</div></td><td>{{ sale.nama_kasir or '-' }}</td><td>{{ sale.jumlah_produk }} item</td><td>Rp {{ sale.diskon|id_number }}</td><td>{{ sale.metode_pembayaran }}<div><span class="badge {{ 'text-bg-success' if sale.status == 'selesai' else 'text-bg-secondary' }}">{{ 'Selesai' if sale.status == 'selesai' else 'Batal' }}</span></div></td><td class="text-end fw-bold">Rp {{ sale.total|id_number }}</td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.umkm_cashier_sales', detail=sale.id, q=search, start_date=start_date, end_date=end_date) }}">Detail</a></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<div class="umkm-empty">Belum ada transaksi kasir pada periode ini.</div>{% endif %}
+</section>
+{% endblock %}

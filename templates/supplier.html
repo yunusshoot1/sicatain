@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Supplier - SICATAT.IN{% endblock %}
+
+{% block content %}
+<main class="container-fluid py-2">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-truck" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Pengadaan</span>
+                <h1>Supplier</h1>
+                <p>Simpan kontak pemasok untuk memudahkan pencatatan barang masuk.</p>
+            </div>
+        </div>
+        <a class="btn btn-primary" href="{{ url_for('main.pembelian') }}"><i class="bi bi-box-arrow-in-down me-1" aria-hidden="true"></i>Catat Pembelian</a>
+    </div>
+
+    <section class="card border-0 shadow-sm mb-4">
+        <div class="card-body p-3 p-lg-4">
+            <h2 class="h5 mb-1">Tambah supplier</h2>
+            <p class="text-muted small mb-3">Nama wajib diisi; informasi kontak lainnya boleh dikosongkan.</p>
+            <form method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="action" value="add">
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="supplierName">Nama supplier</label>
+                    <input class="form-control" id="supplierName" name="name" maxlength="150" required>
+                </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label" for="supplierPhone">Telepon</label>
+                    <input class="form-control" id="supplierPhone" name="phone" maxlength="50">
+                </div>
+                <div class="col-12 col-md-3">
+                    <label class="form-label" for="supplierAddress">Alamat</label>
+                    <input class="form-control" id="supplierAddress" name="address" maxlength="255">
+                </div>
+                <div class="col-12 col-md-2">
+                    <label class="form-label" for="supplierNotes">Catatan</label>
+                    <input class="form-control" id="supplierNotes" name="notes" maxlength="255">
+                </div>
+                <div class="col-12 col-md-2">
+                    <button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Tambah</button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <section class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 p-3 p-lg-4">
+                <div><h2 class="h5 mb-1">Daftar supplier</h2><p class="text-muted small mb-0">Supplier nonaktif tidak muncul saat mencatat pembelian.</p></div>
+                <span class="badge text-bg-light">{{ suppliers|length }} supplier</span>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light"><tr><th>Nama</th><th>Telepon</th><th>Alamat</th><th>Catatan</th><th>Status</th><th>Aksi</th></tr></thead>
+                    <tbody>
+                        {% for item in suppliers %}
+                        <tr>
+                            <td>
+                                <form id="editSupplier{{ item.id }}" method="post">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="action" value="edit">
+                                    <input type="hidden" name="supplier_id" value="{{ item.id }}">
+                                    <input class="form-control form-control-sm" name="name" value="{{ item.name }}" maxlength="150" aria-label="Nama supplier" required>
+                                </form>
+                            </td>
+                            <td><input class="form-control form-control-sm" form="editSupplier{{ item.id }}" name="phone" value="{{ item.phone or '' }}" maxlength="50" aria-label="Telepon supplier"></td>
+                            <td><input class="form-control form-control-sm" form="editSupplier{{ item.id }}" name="address" value="{{ item.address or '' }}" maxlength="255" aria-label="Alamat supplier"></td>
+                            <td><input class="form-control form-control-sm" form="editSupplier{{ item.id }}" name="notes" value="{{ item.notes or '' }}" maxlength="255" aria-label="Catatan supplier"></td>
+                            <td><span class="badge {{ 'text-bg-success' if item.is_active else 'text-bg-secondary' }}">{{ 'Aktif' if item.is_active else 'Nonaktif' }}</span></td>
+                            <td class="text-nowrap">
+                                <button class="btn btn-sm btn-outline-primary" type="submit" form="editSupplier{{ item.id }}">Simpan</button>
+                                <form method="post" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                                    <input type="hidden" name="supplier_id" value="{{ item.id }}">
+                                    <input type="hidden" name="action" value="{{ 'deactivate' if item.is_active else 'activate' }}">
+                                    <button class="btn btn-sm btn-outline-secondary" type="submit">{{ 'Nonaktifkan' if item.is_active else 'Aktifkan' }}</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td class="text-center text-muted py-5" colspan="6">Belum ada supplier. Tambahkan supplier pertama di atas.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}

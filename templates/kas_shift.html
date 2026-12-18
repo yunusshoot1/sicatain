@@ -1,0 +1,505 @@
+{% extends "base.html" %}
+
+{% block title %}Kas / Shift - SICATAT.IN{% endblock %}
+
+{% block content %}
+<style>
+    .shift-page { min-width: 0; }
+    .shift-status {
+        align-items: center;
+        border-radius: 999px;
+        display: inline-flex;
+        font-size: 0.68rem;
+        font-weight: 800;
+        gap: 0.42rem;
+        padding: 0.45rem 0.68rem;
+    }
+    .shift-status::before {
+        background: currentColor;
+        border-radius: 50%;
+        content: "";
+        height: 7px;
+        width: 7px;
+    }
+    .shift-status.open { background: #ecfdf5; color: #047857; }
+    .shift-status.closed { background: #f1f5f9; color: #64748b; }
+
+    .shift-layout {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: minmax(0, 1fr) 320px;
+        margin-bottom: 1rem;
+    }
+    .shift-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        min-width: 0;
+        overflow: hidden;
+    }
+    .shift-card-head {
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        justify-content: space-between;
+        min-height: 62px;
+        padding: 0.85rem 1rem;
+    }
+    .shift-card-title {
+        align-items: center;
+        display: flex;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+    .shift-card-title-icon {
+        align-items: center;
+        background: var(--brand-soft);
+        border-radius: 10px;
+        color: var(--brand-ink);
+        display: inline-flex;
+        flex: 0 0 38px;
+        height: 38px;
+        justify-content: center;
+        width: 38px;
+    }
+    .shift-card-title h2 { font-size: 0.9rem; font-weight: 800; margin: 0; }
+    .shift-card-title p { color: var(--muted); font-size: 0.64rem; margin: 0.12rem 0 0; }
+
+    .shift-summary {
+        display: grid;
+        gap: 0.65rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        margin-bottom: 1rem;
+    }
+    .shift-summary-item {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        box-shadow: var(--shadow-xs);
+        min-width: 0;
+        padding: 0.8rem 0.85rem;
+    }
+    .shift-summary-label {
+        color: var(--muted);
+        display: block;
+        font-size: 0.61rem;
+        font-weight: 800;
+        line-height: 1.25;
+        margin-bottom: 0.28rem;
+    }
+    .shift-summary-value {
+        color: var(--ink);
+        display: block;
+        font-size: 0.9rem;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+    .shift-summary-item small {
+        color: var(--muted);
+        display: block;
+        font-size: 0.58rem;
+        margin-top: 0.2rem;
+    }
+
+    .shift-tabs {
+        border-bottom: 1px solid var(--border);
+        flex-wrap: nowrap;
+        gap: 0;
+        overflow-x: auto;
+        padding: 0 0.65rem;
+    }
+    .shift-tabs .nav-link {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        color: #64748b;
+        font-size: 0.69rem;
+        font-weight: 800;
+        gap: 0.35rem;
+        padding: 0.75rem 0.75rem;
+        white-space: nowrap;
+    }
+    .shift-tabs .nav-link i { font-size: 0.78rem; }
+    .shift-tabs .nav-link.active {
+        background: transparent;
+        border-bottom-color: var(--brand);
+        color: var(--brand-ink);
+    }
+    .shift-tab-body { padding: 0.9rem; }
+    .shift-field-label {
+        color: #475569;
+        display: block;
+        font-size: 0.66rem;
+        font-weight: 800;
+        margin-bottom: 0.32rem;
+    }
+    .shift-form-grid {
+        display: grid;
+        gap: 0.65rem;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+    .shift-col-2 { grid-column: span 2; }
+    .shift-col-3 { grid-column: span 3; }
+    .shift-col-4 { grid-column: span 4; }
+    .shift-col-5 { grid-column: span 5; }
+    .shift-col-6 { grid-column: span 6; }
+    .shift-col-9 { grid-column: span 9; }
+    .shift-col-12 { grid-column: span 12; }
+    .shift-button-row {
+        align-items: end;
+        display: flex;
+    }
+    .shift-button-row .btn { min-height: 40px; width: 100%; }
+
+    .close-check-grid {
+        display: grid;
+        gap: 0.55rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        margin-bottom: 0.75rem;
+    }
+    .close-check-item {
+        background: #f8fafc;
+        border: 1px solid #edf1f5;
+        border-radius: 10px;
+        min-width: 0;
+        padding: 0.65rem 0.7rem;
+    }
+    .close-check-item span {
+        color: var(--muted);
+        display: block;
+        font-size: 0.59rem;
+        font-weight: 800;
+        margin-bottom: 0.18rem;
+    }
+    .close-check-item strong {
+        display: block;
+        font-size: 0.75rem;
+        overflow-wrap: anywhere;
+    }
+    .close-check-item small {
+        color: var(--muted);
+        display: block;
+        font-size: 0.59rem;
+        margin-top: 0.18rem;
+    }
+
+    .shift-info-body { padding: 0.75rem; }
+    .shift-detail-list { display: grid; gap: 0.45rem; }
+    .shift-detail-row {
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #edf1f5;
+        border-radius: 9px;
+        display: flex;
+        justify-content: space-between;
+        min-height: 38px;
+        padding: 0.48rem 0.58rem;
+    }
+    .shift-detail-row span { color: #64748b; font-size: 0.63rem; font-weight: 700; }
+    .shift-detail-row strong { font-size: 0.68rem; text-align: right; }
+
+    .shift-movement-head {
+        align-items: center;
+        display: flex;
+        justify-content: space-between;
+        margin: 0.8rem 0 0.45rem;
+    }
+    .shift-movement-head h3 { font-size: 0.76rem; font-weight: 800; margin: 0; }
+    .shift-movement-list {
+        border-top: 1px solid var(--border);
+        margin-top: 0.75rem;
+        max-height: 230px;
+        overflow-y: auto;
+    }
+    .shift-movement-item {
+        border-bottom: 1px solid #f1f5f9;
+        display: grid;
+        gap: 0.45rem;
+        grid-template-columns: minmax(54px, 0.8fr) minmax(48px, 0.7fr) minmax(0, 1.4fr) auto;
+        padding: 0.55rem 0.25rem;
+    }
+    .shift-movement-item:last-child { border-bottom: 0; }
+    .shift-movement-item span { font-size: 0.61rem; min-width: 0; }
+    .shift-movement-item .movement-note {
+        color: #64748b;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .movement-direction {
+        border-radius: 999px;
+        display: inline-flex;
+        justify-self: start;
+        padding: 0.16rem 0.38rem;
+    }
+    .movement-direction.in { background: #ecfdf5; color: #047857; }
+    .movement-direction.out { background: #fff1f2; color: #be123c; }
+    .shift-empty {
+        color: var(--muted);
+        font-size: 0.68rem;
+        padding: 1.25rem 0.5rem;
+        text-align: center;
+    }
+
+    .shift-history { margin-top: 0; }
+    .shift-history-head { padding: 0.85rem 1rem; }
+    .shift-history-head h2 { font-size: 0.88rem; font-weight: 800; margin: 0; }
+    .shift-history-head p { color: var(--muted); font-size: 0.62rem; margin: 0.1rem 0 0; }
+    .shift-history-table {
+        font-size: 0.69rem;
+        margin: 0;
+        min-width: 960px;
+    }
+    .shift-history-table th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 0.57rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        padding: 0.65rem 0.72rem;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+    .shift-history-table td {
+        border-color: #f1f5f9;
+        padding: 0.68rem 0.72rem;
+        vertical-align: middle;
+        white-space: nowrap;
+    }
+    .difference.plus { color: #047857; font-weight: 800; }
+    .difference.minus { color: #be123c; font-weight: 800; }
+
+    @media (max-width: 1199.98px) {
+        .shift-layout { grid-template-columns: minmax(0, 1fr) 290px; }
+        .shift-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 991.98px) {
+        .shift-layout { grid-template-columns: 1fr; }
+        .shift-info { order: -1; }
+    }
+    @media (max-width: 767.98px) {
+        .shift-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .shift-col-2, .shift-col-3, .shift-col-4,
+        .shift-col-5, .shift-col-6, .shift-col-9, .shift-col-12 { grid-column: span 12; }
+        .shift-tabs .nav-link { padding: 0.7rem 0.62rem; }
+        .close-check-grid { grid-template-columns: 1fr; }
+        .shift-movement-item { grid-template-columns: 68px 58px minmax(0, 1fr); }
+        .shift-movement-item strong { grid-column: 3; grid-row: 1; text-align: right; }
+    }
+    @media (max-width: 420px) {
+        .shift-summary { grid-template-columns: 1fr; }
+    }
+</style>
+
+<main class="shift-page">
+    <div class="page-heading">
+        <div class="page-heading-copy">
+            <span class="page-heading-icon"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+            <div>
+                <span class="page-kicker">Kasir</span>
+                <h1>Kas / Shift</h1>
+                <p>Buka, kelola, dan tutup shift kasir.</p>
+            </div>
+        </div>
+        {% if active_shift %}
+        <span class="shift-status open">Shift terbuka</span>
+        {% else %}
+        <span class="shift-status closed">Belum ada shift aktif</span>
+        {% endif %}
+    </div>
+
+    {% if active_shift %}
+    <section class="shift-summary" aria-label="Ringkasan shift aktif">
+        <article class="shift-summary-item"><span class="shift-summary-label">Modal awal</span><strong class="shift-summary-value">Rp {{ active_shift.opening_cash|id_number }}</strong></article>
+        <article class="shift-summary-item"><span class="shift-summary-label">Penjualan tunai</span><strong class="shift-summary-value">Rp {{ summary.cash_sales|id_number }}</strong></article>
+        <article class="shift-summary-item"><span class="shift-summary-label">Penjualan non-tunai</span><strong class="shift-summary-value">Rp {{ summary.noncash_sales|id_number }}</strong><small>QRIS Rp {{ summary.qris_sales|id_number }} · Transfer Rp {{ summary.transfer_sales|id_number }}</small></article>
+        <article class="shift-summary-item"><span class="shift-summary-label">Kas laci seharusnya</span><strong class="shift-summary-value">Rp {{ summary.expected_laci|id_number }}</strong></article>
+    </section>
+    {% endif %}
+
+    <div class="shift-layout">
+        <section class="shift-card">
+            <div class="shift-card-head">
+                <div class="shift-card-title">
+                    <span class="shift-card-title-icon"><i class="{{ 'bi bi-unlock' if active_shift else 'bi bi-lock' }}" aria-hidden="true"></i></span>
+                    <div>
+                        <h2>{{ 'Kelola shift aktif' if active_shift else 'Buka shift baru' }}</h2>
+                        <p>{{ 'Catatan kas dan penutupan shift' if active_shift else 'Masukkan modal awal kas laci' }}</p>
+                    </div>
+                </div>
+            </div>
+
+            {% if active_shift %}
+            <ul class="nav nav-tabs shift-tabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#shiftMovement" type="button" role="tab"><i class="bi bi-arrow-left-right" aria-hidden="true"></i>Kas</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" data-bs-toggle="tab" data-bs-target="#shiftClose" type="button" role="tab"><i class="bi bi-lock" aria-hidden="true"></i>Tutup shift</button>
+                </li>
+            </ul>
+
+            <div class="tab-content shift-tab-body">
+                <div class="tab-pane fade show active" id="shiftMovement" role="tabpanel">
+                    <form method="post" class="shift-form-grid">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="movement">
+                        <div class="shift-col-3">
+                            <label class="shift-field-label" for="movementDirection">Jenis</label>
+                            <select class="form-select" id="movementDirection" name="direction" required>
+                                <option value="in">Kas masuk</option>
+                                <option value="out">Kas keluar</option>
+                            </select>
+                        </div>
+                        <div class="shift-col-5">
+                            <label class="shift-field-label" for="movementCategory">Kategori</label>
+                            <select class="form-select" id="movementCategory" name="category">
+                                <option value="kas_in" data-direction="in">Kas masuk umum</option>
+                                <option value="modal" data-direction="in out">Setoran / prive modal</option>
+                                <option value="transfer" data-direction="in out">Transfer antar rekening</option>
+                                <option value="kas_out" data-direction="out">Kas keluar umum</option>
+                                <option value="supplier_payment" data-direction="out">Pembayaran supplier</option>
+                            </select>
+                        </div>
+                        <div class="shift-col-4">
+                            <label class="shift-field-label" for="movementAmount">Nominal (Rp)</label>
+                            <input class="form-control" id="movementAmount" name="amount" type="number" min="0.01" step="0.01" required>
+                        </div>
+                        <div class="shift-col-12">
+                            <label class="shift-field-label" for="movementNote">Catatan</label>
+                            <input class="form-control" id="movementNote" name="note" maxlength="255" placeholder="Contoh: beli plastik, bayar listrik, atau pembayaran supplier">
+                        </div>
+                        <div class="shift-col-12 shift-button-row">
+                            <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1" aria-hidden="true"></i>Simpan</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="tab-pane fade" id="shiftClose" role="tabpanel">
+                    <div class="close-check-grid">
+                        <div class="close-check-item"><span>Kas laci seharusnya</span><strong>Rp {{ summary.expected_laci|id_number }}</strong></div>
+                        <div class="close-check-item"><span>Penjualan non-tunai</span><strong>Rp {{ summary.noncash_sales|id_number }}</strong><small>QRIS dan transfer tidak ditambahkan ke hitungan uang di laci.</small></div>
+                    </div>
+                    <form method="post" class="shift-form-grid">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                        <input type="hidden" name="action" value="close">
+                        <div class="shift-col-6">
+                            <label class="shift-field-label" for="countedCash">Kas laci fisik</label>
+                            <input class="form-control" id="countedCash" name="counted_cash" type="number" min="0" step="0.01" required>
+                        </div>
+                        <div class="shift-col-6 shift-button-row">
+                            <button class="btn btn-danger" type="submit"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>Tutup shift</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div class="shift-tab-body">
+                <form method="post" class="shift-form-grid">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                    <input type="hidden" name="action" value="open">
+                    <div class="shift-col-9">
+                        <label class="shift-field-label" for="openingCash">Modal kas awal di laci (Rp)</label>
+                        <input class="form-control" id="openingCash" name="opening_cash" type="number" min="0" step="0.01" value="0" required>
+                    </div>
+                    <div class="shift-col-3 shift-button-row">
+                        <button class="btn btn-primary" type="submit"><i class="bi bi-unlock me-1" aria-hidden="true"></i>Buka shift</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+        </section>
+
+        <aside class="shift-card shift-info">
+            <div class="shift-card-head">
+                <div class="shift-card-title">
+                    <span class="shift-card-title-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></span>
+                    <div><h2>Rincian shift</h2><p>Informasi berjalan</p></div>
+                </div>
+            </div>
+            <div class="shift-info-body">
+                {% if active_shift %}
+                <div class="shift-detail-list">
+                    <div class="shift-detail-row"><span>Kasir</span><strong>{{ active_shift.cashier_name }}</strong></div>
+                    <div class="shift-detail-row"><span>Mulai</span><strong>{{ active_shift.opened_at }}</strong></div>
+                    <div class="shift-detail-row"><span>Transaksi</span><strong>{{ summary.transaction_count }}</strong></div>
+                    <div class="shift-detail-row"><span>Kas masuk</span><strong class="text-success">Rp {{ summary.cash_in|id_number }}</strong></div>
+                    <div class="shift-detail-row"><span>Kas keluar</span><strong class="text-danger">Rp {{ summary.cash_out|id_number }}</strong></div>
+                </div>
+                <div class="shift-movement-list">
+                    {% for movement in movements %}
+                    <div class="shift-movement-item">
+                        <span>{{ movement.created_at }}</span>
+                        <span class="movement-direction {{ movement.direction }}">{{ 'Masuk' if movement.direction == 'in' else 'Keluar' }}</span>
+                        <span class="movement-note">{{ movement.note or ((movement.account or 'laci')|capitalize) }}</span>
+                        <strong>Rp {{ movement.amount|id_number }}</strong>
+                    </div>
+                    {% else %}
+                    <div class="shift-empty">Belum ada pergerakan kas.</div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="shift-empty">Buka shift untuk mulai mencatat kas.</div>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+
+    <section class="shift-card shift-history">
+        <div class="shift-card-head shift-history-head">
+            <div>
+                <h2>Riwayat shift</h2>
+                <p>Rekap penutupan dan selisih kas.</p>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table shift-history-table">
+                <thead>
+                    <tr><th>Kasir</th><th>Mulai</th><th>Selesai</th><th>Modal awal</th><th>Tunai</th><th>Non-tunai</th><th>Laci seharusnya</th><th>Laci fisik</th><th>Selisih</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for shift in history %}
+                    <tr>
+                        <td class="fw-bold">{{ shift.cashier_name }}</td>
+                        <td>{{ shift.opened_at }}</td>
+                        <td>{{ shift.closed_at or '-' }}</td>
+                        <td>Rp {{ shift.opening_cash|id_number }}</td>
+                        <td>Rp {{ shift.reported_cash_sales|id_number }}</td>
+                        <td>Rp {{ shift.reported_noncash_sales|id_number }}</td>
+                        <td>{{ 'Rp ' ~ (shift.expected_laci|id_number) if shift.expected_laci is not none else ('Rp ' ~ (shift.expected_cash|id_number) if shift.expected_cash is not none else '-') }}</td>
+                        <td>{{ 'Rp ' ~ (shift.counted_laci|id_number) if shift.counted_laci is not none else ('Rp ' ~ (shift.counted_cash|id_number) if shift.counted_cash is not none else '-') }}</td>
+                        <td>{% if shift.cash_difference is not none %}<span class="difference {{ 'plus' if shift.cash_difference >= 0 else 'minus' }}">Rp {{ shift.cash_difference|id_number }}</span>{% else %}-{% endif %}</td>
+                        <td><span class="badge {{ 'text-bg-success' if shift.status == 'closed' else 'text-bg-warning' }}">{{ 'Ditutup' if shift.status == 'closed' else 'Berjalan' }}</span></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="10" class="shift-empty">Belum ada riwayat shift.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (() => {
+        const direction = document.getElementById('movementDirection');
+        const category = document.getElementById('movementCategory');
+        if (!direction || !category) return;
+        const syncCategories = () => {
+            [...category.options].forEach(option => {
+                const allowed = (option.dataset.direction || '').split(' ').includes(direction.value);
+                option.hidden = !allowed;
+                option.disabled = !allowed;
+            });
+            if (category.selectedOptions[0]?.disabled) {
+                category.value = direction.value === 'in' ? 'kas_in' : 'kas_out';
+            }
+        };
+        direction.addEventListener('change', syncCategories);
+        syncCategories();
+    })();
+</script>
+{% endblock %}

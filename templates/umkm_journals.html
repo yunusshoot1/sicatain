@@ -1,0 +1,332 @@
+{% extends "umkm_base.html" %}
+{% block title %}Jurnal Pembukuan UMKM - SICATAT.IN{% endblock %}
+{% block content %}
+<header class="umkm-heading"><div><h1>Jurnal Umum</h1><p>Catat transaksi berpasangan. Setiap baris hanya diisi pada satu sisi, dan total debit harus sama dengan kredit.</p></div></header>
+<style>
+    .journal-line-error td { background:#fff1f2!important; }
+    .journal-totals { background:#f8fafc; border:1px solid var(--border); border-radius:12px; font-size:.78rem; font-weight:700; padding:.75rem 1rem; }
+    .journal-totals.is-unbalanced { background:#fff7ed; border-color:#fed7aa; color:#9a3412; }
+    .journal-totals.is-balanced { background:#ecfdf5; border-color:#a7f3d0; color:#047857; }
+    .umkm-delete-icon { align-items:center; background:#fff1f2; border-radius:50%; color:#e11d48; display:inline-flex; font-size:1.35rem; height:58px; justify-content:center; margin-bottom:.8rem; width:58px; }
+    .umkm-delete-modal .modal-content { border:0; border-radius:20px; box-shadow:0 24px 70px rgba(15,23,42,.22); }
+    .umkm-delete-modal .modal-footer { border-top:0; justify-content:center; padding-top:0; }
+    .umkm-source-column { min-width:9.5rem; white-space:nowrap; }
+    .umkm-source-badge { background:#eef2ff; border-radius:999px; color:#4338ca; display:inline-flex; flex-wrap:nowrap; font-size:.68rem; font-weight:700; padding:.3rem .65rem; white-space:nowrap; }
+    .umkm-daily-closing { align-items:center; background:#f8fafc; border:1px solid var(--border); border-radius:14px; display:flex; flex-wrap:wrap; gap:.75rem; justify-content:space-between; padding:.8rem .95rem; }
+    .umkm-daily-closing + .umkm-daily-closing { margin-top:.6rem; }
+</style>
+<section class="umkm-card mb-4">
+    <div class="umkm-card-head"><h2>{{ 'Edit Jurnal' if editing_journal else 'Tambah Jurnal' }}</h2></div>
+    <div class="umkm-card-body">
+        <form method="post" id="journalForm">
+            {% if editing_journal %}<input type="hidden" name="journal_id" value="{{ editing_journal.id }}">{% endif %}
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6 col-lg-3"><label class="form-label" for="journal_date">Tanggal</label><input class="form-control" type="date" id="journal_date" name="journal_date" value="{{ request.form.get('journal_date', editing_journal.journal_date|string if editing_journal else '') }}" required></div>
+                <div class="col-sm-6 col-lg-3"><label class="form-label" for="reference">No. referensi</label><input class="form-control" id="reference" name="reference" maxlength="50" placeholder="Opsional" value="{{ request.form.get('reference', editing_journal.reference or '' if editing_journal else '') }}"></div>
+                <div class="col-sm-6 col-lg-3"><label class="form-label" for="journal_type">Jenis jurnal</label><select class="form-select" id="journal_type" name="journal_type"><option value="umum" {% if request.form.get('journal_type', editing_journal.journal_type if editing_journal else 'umum') == 'umum' %}selected{% endif %}>Jurnal umum</option>{% if editing_journal and editing_journal.journal_type == 'saldo_awal' %}<option value="saldo_awal" selected>Saldo awal</option>{% endif %}<option value="penyesuaian" {% if request.form.get('journal_type', editing_journal.journal_type if editing_journal else 'umum') == 'penyesuaian' %}selected{% endif %}>Jurnal penyesuaian</option></select></div>
+                <div class="col-sm-6 col-lg-3"><label class="form-label" for="cash_flow_category">Kategori arus kas</label><select class="form-select" id="cash_flow_category" name="cash_flow_category"><option value="operasional" {% if request.form.get('cash_flow_category', editing_journal.cash_flow_category if editing_journal else 'operasional') == 'operasional' %}selected{% endif %}>Operasional</option><option value="investasi" {% if request.form.get('cash_flow_category', editing_journal.cash_flow_category if editing_journal else 'operasional') == 'investasi' %}selected{% endif %}>Investasi</option><option value="pendanaan" {% if request.form.get('cash_flow_category', editing_journal.cash_flow_category if editing_journal else 'operasional') == 'pendanaan' %}selected{% endif %}>Pendanaan</option><option value="nonkas" {% if request.form.get('cash_flow_category', editing_journal.cash_flow_category if editing_journal else 'operasional') == 'nonkas' %}selected{% endif %}>Nonkas / lainnya</option></select></div>
+                <div class="col-12"><label class="form-label" for="description">Keterangan transaksi</label><input class="form-control" id="description" name="description" maxlength="255" required value="{{ request.form.get('description', editing_journal.description if editing_journal else '') }}"></div>
+            </div>
+            <div class="table-responsive"><table class="table umkm-table" id="journalLines">
+                <thead><tr><th style="min-width:220px">Akun</th><th style="min-width:160px">Debit (Rp)</th><th style="min-width:160px">Kredit (Rp)</th><th></th></tr></thead>
+                <tbody id="journalLineRows">
+                {% for row in (journal_rows if journal_rows else [{}, {}, {}]) %}<tr>
+                    <td><select class="form-select" name="account_id"><option value="">Pilih akun</option>{% for account in journal_accounts %}<option value="{{ account.id }}" {% if row.get('account_id')|string == account.id|string %}selected{% endif %}>{{ account.account_code }} - {{ account.account_name }}</option>{% endfor %}</select></td>
+                    <td><input class="form-control" name="debit" type="text" inputmode="decimal" data-indonesian-number data-journal-amount="debit" placeholder="Isi debit atau kredit" value="{{ row.get('debit', '') }}"></td>
+                    <td><input class="form-control" name="credit" type="text" inputmode="decimal" data-indonesian-number data-journal-amount="credit" placeholder="Isi debit atau kredit" value="{{ row.get('credit', '') }}"></td>
+                    <td><button class="btn btn-sm btn-outline-danger remove-line" type="button" aria-label="Hapus baris"><i class="bi bi-x-lg"></i></button></td>
+                </tr>{% endfor %}
+                </tbody>
+            </table></div>
+            <p class="form-text mb-0">Satu akun per baris: isi <strong>Debit</strong> atau <strong>Kredit</strong> saja. Untuk pasangan jurnal, tambahkan akun di baris berikutnya. Contoh: Kas debit Rp100.000, Modal kredit Rp100.000.</p>
+            <p class="form-text">Pemisah ribuan ditambahkan otomatis. Gunakan koma untuk nilai desimal, misalnya <strong>1.000,50</strong>.</p>
+            <div class="journal-totals mb-3" id="journalTotals" aria-live="polite">
+                <div class="d-flex flex-wrap gap-3 justify-content-between">
+                    <span>Total Debit: <strong id="journalDebitTotal">Rp 0</strong></span>
+                    <span>Total Kredit: <strong id="journalCreditTotal">Rp 0</strong></span>
+                    <span id="journalBalanceStatus">Isi nominal jurnal</span>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mt-3">
+                <button class="btn btn-outline-secondary" type="button" id="addJournalLine"><i class="bi bi-plus-lg me-1"></i>Tambah Baris</button>
+                <div class="d-flex gap-2">
+                    {% if editing_journal %}<a class="btn btn-outline-secondary" href="{{ url_for('main.umkm_journals') }}">Batal</a>{% endif %}
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>{{ 'Simpan Perubahan' if editing_journal else 'Simpan Jurnal' }}</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+<section class="umkm-card mb-4">
+    <div class="umkm-card-head">
+        <div><h2>Penutupan Jurnal Harian Kasir</h2><span class="text-muted small">Ringkasan transaksi selesai yang belum masuk jurnal umum</span></div>
+    </div>
+    <div class="umkm-card-body">
+        {% if pending_pos_days %}
+        <div class="table-responsive mb-3"><table class="table umkm-table align-middle">
+            <thead><tr><th>Tanggal</th><th class="text-end">Transaksi</th><th class="text-end">Penjualan kotor</th><th class="text-end">Diskon</th><th class="text-end">Penjualan bersih</th><th class="text-end">HPP</th><th class="text-end">Aksi</th></tr></thead>
+            <tbody>
+                {% for day in pending_pos_days %}
+                <tr>
+                    <td class="fw-semibold">{{ day.closing_date }}</td>
+                    <td class="text-end">{{ day.transaction_count }}</td>
+                    <td class="text-end">Rp {{ day.gross_total|id_number }}</td>
+                    <td class="text-end">Rp {{ day.discount_total|id_number }}</td>
+                    <td class="text-end">Rp {{ day.net_total|id_number }}</td>
+                    <td class="text-end">Rp {{ day.cost_total|id_number }}</td>
+                    <td class="text-end">
+                        <form method="post" action="{{ url_for('main.umkm_close_pos_day') }}" class="d-inline">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                            <input type="hidden" name="closing_date" value="{{ day.closing_date }}">
+                            <button class="btn btn-sm btn-primary" type="submit" title="Buat jurnal harian untuk tanggal ini"><i class="bi bi-journal-check me-1" aria-hidden="true"></i>Tutup &amp; Buat Jurnal</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+        {% else %}
+        <div class="umkm-empty mb-3">Semua transaksi kasir selesai sudah masuk jurnal.</div>
+        {% endif %}
+        {% if today_pos_summary and today_pos_summary.closings %}
+        <div class="small text-muted mb-2">Batch jurnal hari ini</div>
+        {% for closing in today_pos_summary.closings %}
+        <div class="umkm-daily-closing">
+            <div><strong>Batch {{ closing.batch_no }}</strong> · {{ closing.transaction_count }} transaksi</div>
+            <div class="small text-muted">Penjualan bersih Rp {{ closing.net_total|id_number }} · HPP Rp {{ closing.cost_total|id_number }}</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+</section>
+<section class="umkm-card umkm-print-target" id="umkmJournalPrint">
+    <div class="umkm-card-head">
+        <div><h2>Riwayat Jurnal</h2><span class="text-muted small">Maksimal 50 jurnal terakhir</span></div>
+        <button class="btn btn-sm btn-outline-secondary umkm-print-button" type="button" data-print-target="umkmJournalPrint"><i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak Jurnal Umum</button>
+    </div>
+    {% if journals %}
+    {% set journal_source_labels = {'manual':'Manual','piutang':'Piutang','hutang':'Hutang','kasir':'Kasir POS','kasir_harian':'Kasir POS Harian','kasir_penyesuaian':'Penyesuaian Kasir','pembelian':'Pembelian','retur_pembelian':'Retur Pembelian','kas_masuk':'Kas Masuk','kas_keluar':'Kas Keluar'} %}
+    <div class="table-responsive"><table class="table umkm-table">
+        <thead><tr><th>Tanggal / Referensi</th><th>Keterangan dan akun</th><th class="umkm-source-column">Sumber</th><th>Jenis</th><th class="text-end">Debit</th><th class="text-end">Kredit</th><th>Aksi</th></tr></thead>
+        <tbody>{% for journal in journals %}<tr>
+            <td>{{ journal.journal_date }}<div class="small text-muted">{{ journal.reference or '-' }}</div></td>
+            <td><strong>{{ journal.description }}</strong>{% for line in journal.lines %}<div class="small text-muted">{{ line.account_code }} {{ line.account_name }}: {% if line.debit %}Dr Rp {{ line.debit|id_number }}{% else %}Cr Rp {{ line.credit|id_number }}{% endif %}</div>{% endfor %}</td>
+            <td class="umkm-source-column"><span class="umkm-source-badge">{{ journal_source_labels.get(journal.source_type, journal.source_type) }}</span></td>
+            <td>{{ {'saldo_awal':'Saldo Awal','umum':'Umum','penyesuaian':'Penyesuaian'}[journal.journal_type] }}</td>
+            <td class="text-end">Rp {{ journal.debit|id_number }}</td><td class="text-end">Rp {{ journal.credit|id_number }}</td>
+            <td>
+                {% if journal.source_type == 'manual' %}
+                <div class="d-flex gap-1">
+                    <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.umkm_journals', edit=journal.id, _anchor='journalForm') }}" aria-label="Edit jurnal {{ journal.description }}"><i class="bi bi-pencil"></i></a>
+                    <form method="post" data-umkm-delete-journal>
+                        <input type="hidden" name="delete_journal_id" value="{{ journal.id }}">
+                        <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Hapus jurnal {{ journal.description }}" title="Hapus jurnal"><i class="bi bi-trash"></i></button>
+                    </form>
+                </div>
+                {% elif journal.source_type in ['kasir', 'kasir_harian', 'kasir_penyesuaian'] %}
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.umkm_journals', detail_journal=journal.id, _anchor='umkmJournalDetail') }}" title="Lihat detail transaksi kasir dalam jurnal ini"><i class="bi bi-receipt me-1" aria-hidden="true"></i>Detail</a>
+                {% elif journal.source_type in ['piutang', 'hutang'] %}
+                <span class="badge text-bg-light" title="Ubah transaksi melalui menu Piutang atau Hutang"><i class="bi bi-lock-fill me-1" aria-hidden="true"></i>{{ journal_source_labels.get(journal.source_type, journal.source_type) }}</span>
+                {% else %}
+                <span class="badge text-bg-light" title="Jurnal dibuat otomatis dari transaksi POS"><i class="bi bi-lightning-charge me-1" aria-hidden="true"></i>Otomatis</span>
+                {% endif %}
+            </td>
+        </tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<div class="umkm-empty">Belum ada jurnal pembukuan.</div>{% endif %}
+</section>
+{% if detail_journal_requested and not detail_journal_data %}
+<div class="alert alert-warning" role="alert">Detail jurnal tidak ditemukan atau bukan milik akun pembukuan ini.</div>
+{% endif %}
+{% if detail_journal_data %}
+{% set detail_journal = detail_journal_data.journal %}
+{% set detail_closing = detail_journal_data.closing %}
+<section class="umkm-card mb-4 umkm-print-target" id="umkmJournalDetail">
+    <div class="umkm-card-head">
+        <div>
+            <h2>Detail Jurnal Kasir</h2>
+            <span class="text-muted small">{{ detail_journal.journal_date }} · {{ detail_journal.reference or '-' }}</span>
+        </div>
+        <button class="btn btn-sm btn-outline-secondary umkm-print-button" type="button" data-print-target="umkmJournalDetail"><i class="bi bi-printer me-1" aria-hidden="true"></i>Cetak Detail</button>
+    </div>
+    <div class="umkm-card-body">
+        <p class="mb-3"><strong>{{ detail_journal.description }}</strong></p>
+        {% if detail_closing %}
+        <p class="small text-muted">Batch {{ detail_closing.batch_no }} · {{ detail_closing.transaction_count }} transaksi · Penjualan bersih Rp {{ detail_closing.net_total|id_number }} · HPP Rp {{ detail_closing.cost_total|id_number }}</p>
+        {% endif %}
+        <div class="table-responsive"><table class="table umkm-table align-middle">
+            <thead><tr><th>Kode</th><th>Waktu</th><th>Kasir</th><th>Metode</th><th class="text-end">Kotor</th><th class="text-end">Diskon</th><th class="text-end">Bersih</th><th class="text-end">HPP</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for transaction in detail_journal_data.transactions %}
+                <tr>
+                    <td class="fw-semibold">{{ transaction.kode_transaksi or ('#' ~ transaction.transaction_id) }}</td>
+                    <td>{{ transaction.created_at or '-' }}</td>
+                    <td>{{ transaction.nama_kasir or 'Akun dihapus' }}</td>
+                    <td class="text-capitalize">{{ transaction.payment_method or '-' }}</td>
+                    <td class="text-end">Rp {{ transaction.gross_amount|id_number }}</td>
+                    <td class="text-end">Rp {{ transaction.discount_amount|id_number }}</td>
+                    <td class="text-end">Rp {{ transaction.net_amount|id_number }}</td>
+                    <td class="text-end">Rp {{ transaction.cost_amount|id_number }}</td>
+                    <td>{{ 'Batal' if transaction.status == 'batal' else 'Selesai' }}</td>
+                </tr>
+                {% else %}
+                <tr><td class="text-center text-muted py-4" colspan="9">Tidak ada transaksi pada jurnal ini.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table></div>
+    </div>
+</section>
+{% endif %}
+<div class="modal fade umkm-delete-modal" id="umkmDeleteJournalModal" tabindex="-1" aria-labelledby="umkmDeleteJournalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body p-4 text-center">
+                <span class="umkm-delete-icon"><i class="bi bi-trash3" aria-hidden="true"></i></span>
+                <h2 class="h5 fw-bold" id="umkmDeleteJournalTitle">Yakin ingin menghapus?</h2>
+                <p class="text-muted small mb-0">Jurnal ini akan dihapus dari riwayat, buku besar, dan laporan. Tindakan ini tidak dapat dibatalkan.</p>
+            </div>
+            <div class="modal-footer px-4 pb-4">
+                <button class="btn btn-light" type="button" data-bs-dismiss="modal">Batal</button>
+                <button class="btn btn-danger" type="button" id="confirmDeleteUmkmJournal"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Ya, Hapus</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(() => {
+    const deleteModalElement = document.getElementById('umkmDeleteJournalModal');
+    const confirmDeleteButton = document.getElementById('confirmDeleteUmkmJournal');
+    let journalDeleteForm = null;
+    if (deleteModalElement && confirmDeleteButton && window.bootstrap) {
+        const deleteModal = window.bootstrap.Modal.getOrCreateInstance(deleteModalElement);
+        document.querySelectorAll('form[data-umkm-delete-journal]').forEach(form => {
+            form.addEventListener('submit', event => {
+                if (form.dataset.confirmed === 'true') return;
+                event.preventDefault();
+                journalDeleteForm = form;
+                deleteModal.show();
+            });
+        });
+        confirmDeleteButton.addEventListener('click', () => {
+            if (!journalDeleteForm) return;
+            const form = journalDeleteForm;
+            journalDeleteForm = null;
+            form.dataset.confirmed = 'true';
+            form.requestSubmit();
+        });
+        deleteModalElement.addEventListener('hidden.bs.modal', () => {
+            journalDeleteForm = null;
+        });
+    }
+
+    const body = document.getElementById('journalLineRows');
+    const addButton = document.getElementById('addJournalLine');
+    const accountOptions = {{ journal_accounts|map(attribute='id')|list|tojson }};
+    const labels = {{ journal_accounts|map(attribute='account_code')|list|tojson }};
+    const names = {{ journal_accounts|map(attribute='account_name')|list|tojson }};
+    const totalsBox = document.getElementById('journalTotals');
+    const debitTotalLabel = document.getElementById('journalDebitTotal');
+    const creditTotalLabel = document.getElementById('journalCreditTotal');
+    const balanceStatus = document.getElementById('journalBalanceStatus');
+    const formatCurrency = value => `Rp ${new Intl.NumberFormat('id-ID', {maximumFractionDigits: 2}).format(value)}`;
+    function updateTotals() {
+        let debitTotal = 0;
+        let creditTotal = 0;
+        let hasConflict = false;
+        [...body.rows].forEach(row => {
+            const debit = window.parseIndonesianNumber(
+                row.querySelector('[data-journal-amount="debit"]').value
+            );
+            const credit = window.parseIndonesianNumber(
+                row.querySelector('[data-journal-amount="credit"]').value
+            );
+            const conflict = debit > 0 && credit > 0;
+            row.classList.toggle('journal-line-error', conflict);
+            hasConflict ||= conflict;
+            debitTotal += debit;
+            creditTotal += credit;
+        });
+        debitTotalLabel.textContent = formatCurrency(debitTotal);
+        creditTotalLabel.textContent = formatCurrency(creditTotal);
+        totalsBox.classList.remove('is-balanced', 'is-unbalanced');
+        if (hasConflict) {
+            totalsBox.classList.add('is-unbalanced');
+            balanceStatus.textContent = 'Ada baris yang terisi Debit dan Kredit sekaligus';
+        } else if (debitTotal === 0 && creditTotal === 0) {
+            balanceStatus.textContent = 'Isi nominal jurnal';
+        } else if (debitTotal === creditTotal) {
+            totalsBox.classList.add('is-balanced');
+            balanceStatus.textContent = 'Seimbang — jurnal siap disimpan';
+        } else {
+            totalsBox.classList.add('is-unbalanced');
+            balanceStatus.textContent = `Belum seimbang — selisih ${formatCurrency(Math.abs(debitTotal - creditTotal))}`;
+        }
+        return {debitTotal, creditTotal, hasConflict};
+    }
+    function addRow() {
+        const row = document.createElement('tr');
+        const accountCell = document.createElement('td');
+        const select = document.createElement('select');
+        select.className = 'form-select'; select.name = 'account_id';
+        const blank = document.createElement('option'); blank.value = ''; blank.textContent = 'Pilih akun'; select.append(blank);
+        accountOptions.forEach((id, index) => {
+            const option = document.createElement('option');
+            option.value = id; option.textContent = `${labels[index]} - ${names[index]}`; select.append(option);
+        });
+        accountCell.append(select);
+        row.append(accountCell);
+        ['debit', 'credit'].forEach(name => {
+            const cell = document.createElement('td');
+            const input = document.createElement('input');
+            input.className = 'form-control'; input.name = name; input.type = 'text';
+            input.inputMode = 'decimal'; input.dataset.indonesianNumber = '';
+            input.dataset.journalAmount = name; input.placeholder = '0';
+            cell.append(input); row.append(cell);
+        });
+        const actionCell = document.createElement('td');
+        const remove = document.createElement('button');
+        remove.className = 'btn btn-sm btn-outline-danger remove-line'; remove.type = 'button';
+        remove.setAttribute('aria-label', 'Hapus baris'); remove.innerHTML = '<i class="bi bi-x-lg"></i>';
+        actionCell.append(remove); row.append(actionCell); body.append(row);
+        window.initializeIndonesianInputFields();
+        updateTotals();
+    }
+    addButton.addEventListener('click', addRow);
+    body.addEventListener('input', event => {
+        const input = event.target;
+        if (!(input instanceof HTMLInputElement)) return;
+        const amountName = input.dataset.journalAmount;
+        if (['debit', 'credit'].includes(amountName)
+                && input.value !== '' && window.parseIndonesianNumber(input.value) > 0) {
+            const oppositeName = amountName === 'debit' ? 'credit' : 'debit';
+            const opposite = input.closest('tr').querySelector(
+                `[data-journal-amount="${oppositeName}"]`
+            );
+            opposite.value = '';
+            opposite.dispatchEvent(new Event('input', {bubbles: true}));
+        }
+        if (['debit', 'credit'].includes(amountName)) updateTotals();
+    });
+    body.addEventListener('click', event => {
+        const button = event.target.closest('.remove-line');
+        if (button && body.rows.length > 2) {
+            button.closest('tr').remove();
+            updateTotals();
+        }
+    });
+    document.getElementById('journalForm').addEventListener('submit', event => {
+        const {debitTotal, creditTotal, hasConflict} = updateTotals();
+        if (hasConflict) {
+            event.preventDefault();
+            window.alert('Perbaiki baris berwarna merah: satu baris hanya boleh diisi Debit atau Kredit. Nilai pada baris tersebut tidak kami hapus.');
+        } else if (debitTotal !== creditTotal) {
+            event.preventDefault();
+            window.alert(`Jurnal belum seimbang. Total debit ${formatCurrency(debitTotal)} dan total kredit ${formatCurrency(creditTotal)}. Sesuaikan sampai nilainya sama.`);
+        }
+    });
+    updateTotals();
+})();
+</script>
+{% endblock %}

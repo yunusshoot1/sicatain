@@ -1,0 +1,130 @@
+{% extends "umkm_base.html" %}
+{% block title %}Neraca Awal - SICATAT.IN{% endblock %}
+{% block content %}
+<header class="umkm-heading">
+    <div><h1>Neraca Awal</h1><p>Masukkan saldo aset, kewajiban, dan modal pada tanggal mulai pembukuan.</p></div>
+</header>
+
+{% if opening_journal %}
+<section class="umkm-card mb-3">
+    <div class="umkm-card-head">
+        <div><h2>Neraca awal sudah dicatat</h2><span class="text-muted small">{{ opening_journal.journal_date }} · {{ opening_journal.reference }}</span><div class="small">{{ opening_journal.description }}</div></div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('main.umkm_journals') }}">Lihat Jurnal</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table umkm-table">
+            <thead><tr><th>Akun</th><th class="text-end">Debit</th><th class="text-end">Kredit</th></tr></thead>
+            <tbody>
+                {% for line in opening_lines %}
+                <tr>
+                    <td>{{ line.account_code }} - {{ line.account_name }}</td>
+                    <td class="text-end">{% if line.debit %}Rp {{ line.debit|id_number }}{% else %}-{% endif %}</td>
+                    <td class="text-end">{% if line.credit %}Rp {{ line.credit|id_number }}{% else %}-{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% else %}
+<section class="umkm-card">
+    <div class="umkm-card-body">
+        <div class="alert alert-info small">
+            Isi saldo awal akun pada sisi normalnya. Total debit dan kredit harus sama.
+            Contoh: Debit Kas/Persediaan dan Kredit Modal Sendiri. Pencatatan ini hanya dapat dibuat sekali.
+        </div>
+        {% if not accounts %}
+        <div class="alert alert-warning">Daftar akun neraca belum tersedia. Pastikan akun aset, kewajiban, dan ekuitas aktif.</div>
+        {% else %}
+        <form method="post" id="openingBalanceForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+            <div class="row g-3 mb-3">
+                <div class="col-sm-5 col-lg-3">
+                    <label class="form-label" for="journal_date">Tanggal neraca awal</label>
+                    <input class="form-control" type="date" id="journal_date" name="journal_date" value="{{ journal_date }}" required>
+                </div>
+                <div class="col-sm-7 col-lg-9">
+                    <label class="form-label" for="description">Keterangan neraca awal</label>
+                    <input class="form-control" type="text" id="description" name="description" maxlength="255" value="{{ opening_description }}" placeholder="Contoh: Saldo awal bulan Januari 2026" required>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table umkm-table">
+                    <thead><tr><th style="min-width:220px">Akun</th><th style="min-width:150px">Debit</th><th style="min-width:150px">Kredit</th><th></th></tr></thead>
+                    <tbody id="openingBalanceRows">
+                        {% for line in opening_lines %}
+                        <tr class="opening-balance-row">
+                            <td>
+                                <select class="form-select" name="account_id">
+                                    <option value="">Pilih akun</option>
+                                    {% for account in accounts %}
+                                    <option value="{{ account.id }}" {% if account.id|string == line.account_id|string %}selected{% endif %}>{{ account.account_code }} - {{ account.account_name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td><input class="form-control" type="text" inputmode="decimal" name="debit" data-indonesian-number value="{{ line.debit }}" placeholder="0"></td>
+                            <td><input class="form-control" type="text" inputmode="decimal" name="credit" data-indonesian-number value="{{ line.credit }}" placeholder="0"></td>
+                            <td><button class="btn btn-sm btn-outline-danger remove-opening-row" type="button" aria-label="Hapus baris akun"><i class="bi bi-x-lg"></i></button></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    <tfoot><tr><th class="text-end">Total</th><th><span id="openingDebitTotal">0.00</span></th><th><span id="openingCreditTotal">0.00</span></th><th></th></tr></tfoot>
+                </table>
+            </div>
+            <div class="d-flex flex-wrap gap-2 justify-content-between mt-3">
+                <button class="btn btn-outline-secondary" type="button" id="addOpeningRow"><i class="bi bi-plus-lg me-1"></i>Tambah akun</button>
+                <button class="btn btn-primary" type="submit"><i class="bi bi-check2-circle me-1"></i>Simpan Neraca Awal</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if not opening_journal %}
+<script>
+(() => {
+    const body = document.getElementById('openingBalanceRows');
+    const addButton = document.getElementById('addOpeningRow');
+    if (!body || !addButton) return;
+
+    const updateTotals = () => {
+        const sum = name => Array.from(body.querySelectorAll(`[name="${name}"]`))
+            .reduce((total, input) => total + (Number(input.value) || 0), 0);
+        document.getElementById('openingDebitTotal').textContent = sum('debit').toFixed(2);
+        document.getElementById('openingCreditTotal').textContent = sum('credit').toFixed(2);
+    };
+    const addRow = () => {
+        const row = body.querySelector('.opening-balance-row').cloneNode(true);
+        row.querySelector('select').selectedIndex = 0;
+        row.querySelectorAll('[data-indonesian-number]').forEach(input => {
+            const hidden = input.nextElementSibling;
+            if (hidden?.type === 'hidden') {
+                input.name = hidden.name;
+                hidden.remove();
+            }
+            input.removeAttribute('data-number-init');
+            input.value = '';
+        });
+        body.appendChild(row);
+        window.initializeIndonesianInputFields();
+        updateTotals();
+    };
+    addButton.addEventListener('click', addRow);
+    body.addEventListener('input', updateTotals);
+    body.addEventListener('change', updateTotals);
+    body.addEventListener('click', event => {
+        const button = event.target.closest('.remove-opening-row');
+        if (!button) return;
+        if (body.querySelectorAll('.opening-balance-row').length > 2) {
+            button.closest('.opening-balance-row').remove();
+            updateTotals();
+        }
+    });
+    updateTotals();
+})();
+</script>
+{% endif %}
+{% endblock %}
